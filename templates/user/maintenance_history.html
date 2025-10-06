@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+
+{% block title %}Maintenance History - EV Predictive Maintenance{% endblock %}
+
+{% block content %}
+<div class="px-4 sm:px-6 lg:px-8">
+    <!-- Header -->
+    <div class="sm:flex sm:items-center">
+        <div class="sm:flex-auto">
+            <h1 class="text-2xl font-semibold text-gray-900">Maintenance History</h1>
+            <p class="mt-2 text-sm text-gray-700">
+                Track all your maintenance requests and their current status.
+            </p>
+        </div>
+        <div class="mt-4 sm:mt-0 sm:ml-16 sm:flex-none">
+            <a href="{{ url_for('user.schedule_maintenance') }}"
+               class="inline-flex items-center justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700">
+                <i class="fas fa-calendar-plus mr-2"></i>
+                Schedule New
+            </a>
+        </div>
+    </div>
+
+    {% if requests %}
+        <!-- Status Filter Tabs -->
+        <div class="mt-8">
+            <div class="border-b border-gray-200">
+                <nav class="-mb-px flex space-x-8">
+                    <a href="#" onclick="filterRequests('all')" 
+                       class="border-blue-500 text-blue-600 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm" 
+                       id="filter-all">
+                        All Requests
+                        <span class="ml-2 bg-gray-100 text-gray-900 hidden sm:inline-block py-0.5 px-2.5 rounded-full text-xs font-medium">
+                            {{ requests|length }}
+                        </span>
+                    </a>
+                    <a href="#" onclick="filterRequests('pending')" 
+                       class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm"
+                       id="filter-pending">
+                        Pending
+                        <span class="ml-2 bg-yellow-100 text-yellow-900 hidden sm:inline-block py-0.5 px-2.5 rounded-full text-xs font-medium">
+                            {{ requests|selectattr('status', 'equalto', 'pending')|list|length }}
+                        </span>
+                    </a>
+                    <a href="#" onclick="filterRequests('approved')" 
+                       class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm"
+                       id="filter-approved">
+                        Approved
+                    </a>
+                    <a href="#" onclick="filterRequests('completed')" 
+                       class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm"
+                       id="filter-completed">
+                        Completed
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Maintenance Requests -->
+        <div class="mt-8 space-y-4" id="requests-container">
+            {% for request in requests %}
+                <div class="bg-white shadow rounded-lg p-6 request-item" data-status="{{ request.status }}">
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <!-- Request Header -->
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="text-lg font-medium text-gray-900">
+                                        {{ request.maintenance_type }}
+                                    </h3>
+                                    <p class="text-sm text-gray-500">
+                                        {{ request.make }} {{ request.model }} ({{ request.vin[:8] }}...)
+                                    </p>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <!-- Priority Badge -->
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                                        {% if request.priority == 'high' %}bg-red-100 text-red-800
+                                        {% elif request.priority == 'medium' %}bg-yellow-100 text-yellow-800
+                                        {% else %}bg-green-100 text-green-800{% endif %}">
+                                        {{ request.priority.title() }} Priority
+                                    </span>
+                                    <!-- Status Badge -->
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                                        {% if request.status == 'pending' %}bg-yellow-100 text-yellow-800
+                                        {% elif request.status == 'approved' %}bg-blue-100 text-blue-800
+                                        {% elif request.status == 'completed' %}bg-green-100 text-green-800
+                                        {% elif request.status == 'rejected' %}bg-red-100 text-red-800
+                                        {% elif request.status == 'cancelled' %}bg-gray-100 text-gray-800
+                                        {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                        {% if request.status == 'pending' %}
+                                            <i class="fas fa-clock mr-1"></i>
+                                        {% elif request.status == 'approved' %}
+                                            <i class="fas fa-thumbs-up mr-1"></i>
+                                        {% elif request.status == 'completed' %}
+                                            <i class="fas fa-check-circle mr-1"></i>
+                                        {% elif request.status == 'rejected' %}
+                                            <i class="fas fa-times-circle mr-1"></i>
+                                        {% elif request.status == 'cancelled' %}
+                                            <i class="fas fa-ban mr-1"></i>
+                                        {% endif %}
+                                        {{ request.status.title() }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Description -->
+                            {% if request.description %}
+                                <div class="mb-4">
+                                    <p class="text-sm text-gray-700">{{ request.description }}</p>
+                                </div>
+                            {% endif %}
+
+                            <!-- Timeline -->
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+                                <div>
+                                    <span class="text-gray-500">Requested:</span>
+                                    <span class="text-gray-900 block">
+                                        {{ request.requested_date.strftime('%B %d, %Y') if request.requested_date else 'Not specified' }}
+                                    </span>
+                                </div>
+                                {% if request.approved_date %}
+                                    <div>
+                                        <span class="text-gray-500">Approved:</span>
+                                        <span class="text-gray-900 block">
+                                            {{ request.approved_date.strftime('%B %d, %Y') }}
+                                        </span>
+                                    </div>
+                                {% endif %}
+                                {% if request.completed_date %}
+                                    <div>
+                                        <span class="text-gray-500">Completed:</span>
+                                        <span class="text-gray-900 block">
+                                            {{ request.completed_date.strftime('%B %d, %Y') }}
+                                        </span>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Cost (if available) -->
+                            {% if request.cost %}
+                                <div class="mt-4 pt-4 border-t border-gray-200">
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-sm text-gray-500">Service Cost:</span>
+                                        <span class="text-lg font-medium text-gray-900">${{ "%.2f"|format(request.cost) }}</span>
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                            <!-- Notes (if available) -->
+                            {% if request.notes %}
+                                <div class="mt-4 pt-4 border-t border-gray-200">
+                                    <span class="text-sm text-gray-500">Admin Notes:</span>
+                                    <p class="text-sm text-gray-700 mt-1">{{ request.notes }}</p>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="ml-6 flex-shrink-0">
+                            {% if request.status == 'pending' %}
+                                <a href="{{ url_for('user.cancel_maintenance', request_id=request.id) }}" 
+                                   class="text-red-600 hover:text-red-900"
+                                   onclick="return confirm('Are you sure you want to cancel this maintenance request?')"
+                                   title="Cancel Request">
+                                    <i class="fas fa-times-circle"></i>
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Summary Statistics -->
+        <div class="mt-12 bg-white shadow rounded-lg">
+            <div class="px-4 py-5 sm:p-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Maintenance Summary</h3>
+                <div class="grid grid-cols-1 gap-5 sm:grid-cols-4">
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-blue-600">{{ requests|length }}</div>
+                        <div class="text-sm text-gray-500">Total Requests</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-green-600">
+                            {{ requests|selectattr('status', 'equalto', 'completed')|list|length }}
+                        </div>
+                        <div class="text-sm text-gray-500">Completed</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-yellow-600">
+                            {{ requests|selectattr('status', 'equalto', 'pending')|list|length }}
+                        </div>
+                        <div class="text-sm text-gray-500">Pending</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-purple-600">
+                            {% set total_cost = requests|selectattr('cost')|map(attribute='cost')|sum %}
+                            {% if total_cost %}${{ "%.0f"|format(total_cost) }}{% else %}$0{% endif %}
+                        </div>
+                        <div class="text-sm text-gray-500">Total Spent</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    {% else %}
+        <!-- Empty State -->
+        <div class="mt-12 text-center">
+            <div class="mx-auto h-24 w-24 bg-gray-100 rounded-full flex items-center justify-center">
+                <i class="fas fa-wrench text-gray-400 text-3xl"></i>
+            </div>
+            <h3 class="mt-6 text-lg font-medium text-gray-900">No maintenance history</h3>
+            <p class="mt-2 text-sm text-gray-500 max-w-sm mx-auto">
+                You haven't scheduled any maintenance yet. Keep your vehicle in top condition by scheduling regular maintenance.
+            </p>
+            <div class="mt-6">
+                <a href="{{ url_for('user.schedule_maintenance') }}"
+                   class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700">
+                    <i class="fas fa-calendar-plus mr-2"></i>
+                    Schedule First Maintenance
+                </a>
+            </div>
+        </div>
+
+        <!-- Maintenance Tips -->
+        <div class="mt-12 bg-blue-50 border border-blue-200 rounded-lg p-6">
+            <h3 class="text-lg font-medium text-blue-900 mb-4">
+                <i class="fas fa-lightbulb text-blue-600 mr-2"></i>
+                EV Maintenance Tips
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-blue-800">
+                <div>
+                    <h4 class="font-medium mb-2">Preventive Maintenance:</h4>
+                    <ul class="space-y-1 list-disc list-inside">
+                        <li>Regular battery health checks</li>
+                        <li>Brake system inspections</li>
+                        <li>Tire rotations and alignments</li>
+                        <li>Software updates</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-medium mb-2">Benefits of Regular Service:</h4>
+                    <ul class="space-y-1 list-disc list-inside">
+                        <li>Extended vehicle lifespan</li>
+                        <li>Optimal performance and range</li>
+                        <li>Early problem detection</li>
+                        <li>Warranty compliance</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+    function filterRequests(status) {
+        const requests = document.querySelectorAll('.request-item');
+        const filters = document.querySelectorAll('[id^="filter-"]');
+        
+        // Update active filter styling
+        filters.forEach(filter => {
+            filter.className = 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm';
+        });
+        
+        document.getElementById(`filter-${status}`).className = 'border-blue-500 text-blue-600 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm';
+        
+        // Filter requests
+        requests.forEach(request => {
+            if (status === 'all' || request.dataset.status === status) {
+                request.style.display = 'block';
+            } else {
+                request.style.display = 'none';
+            }
+        });
+    }
+
+    // Auto-refresh pending requests every 30 seconds
+    setInterval(function() {
+        const pendingRequests = document.querySelectorAll('[data-status="pending"]');
+        if (pendingRequests.length > 0) {
+            console.log('Checking for maintenance request updates...');
+            // In a real implementation, you might make an AJAX call here
+        }
+    }, 30000);
+</script>
+{% endblock %}

@@ -1,0 +1,55 @@
+# Byte-compiled / cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment
+venv/
+.env/
+.venv/
+
+# Database files
+*.db
+*.sqlite3
+
+# Logs and runtime files
+*.log
+*.pot
+*.pyc
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# IDE / Editor settings
+.vscode/
+.idea/
+*.swp
+
+# Python packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Jupyter Notebook checkpoints (if any in ml_data)
+.ipynb_checkpoints/
+
+# Environment variables
+.env.local
+.env.development
+.env.production
+.env.test
+
+# Migrations (if you want to ignore auto-generated migration files, optional)
+migrations/
+
+# Coverage / testing
+htmlcov/
+.tox/
+.coverage
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/

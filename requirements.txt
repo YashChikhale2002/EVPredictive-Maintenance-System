@@ -1,0 +1,13 @@
+Flask
+Flask-Login
+Flask-WTF
+WTForms
+Werkzeug
+SQLAlchemy
+scikit-learn
+pandas
+numpy
+matplotlib
+seaborn
+joblib
+python-dotenv

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}EV Predictive Maintenance System{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#1E40AF',
+                        accent: '#F59E0B'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="{{ url_for('index') }}" class="flex items-center">
+                        <i class="fas fa-car-battery text-primary text-2xl mr-2"></i>
+                        <span class="text-xl font-bold text-gray-900">EV Maintenance</span>
+                    </a>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    {% if current_user.is_authenticated %}
+                        {% if current_user.role == 'admin' %}
+                            <a href="{{ url_for('admin.dashboard') }}" class="text-gray-700 hover:text-primary">
+                                <i class="fas fa-tachometer-alt mr-1"></i>Dashboard
+                            </a>
+                            <a href="{{ url_for('admin.users') }}" class="text-gray-700 hover:text-primary">
+                                <i class="fas fa-users mr-1"></i>Users
+                            </a>
+                            <a href="{{ url_for('admin.vehicles') }}" class="text-gray-700 hover:text-primary">
+                                <i class="fas fa-car mr-1"></i>Vehicles
+                            </a>
+                            <a href="{{ url_for('admin.maintenance') }}" class="text-gray-700 hover:text-primary">
+                                <i class="fas fa-wrench mr-1"></i>Maintenance
+                            </a>
+                            <a href="{{ url_for('admin.predictions') }}" class="text-gray-700 hover:text-primary">
+                                <i class="fas fa-chart-line mr-1"></i>Predictions
+                            </a>
+                        {% else %}
+                            <a href="{{ url_for('user.dashboard') }}" class="text-gray-700 hover:text-primary">
+                                <i class="fas fa-tachometer-alt mr-1"></i>Dashboard
+                            </a>
+                            <a href="{{ url_for('user.vehicles') }}" class="text-gray-700 hover:text-primary">
+                                <i class="fas fa-car mr-1"></i>My Vehicles
+                            </a>
+                            <a href="{{ url_for('user.schedule_maintenance') }}" class="text-gray-700 hover:text-primary">
+                                <i class="fas fa-calendar-plus mr-1"></i>Schedule
+                            </a>
+                            <a href="{{ url_for('user.maintenance_history') }}" class="text-gray-700 hover:text-primary">
+                                <i class="fas fa-history mr-1"></i>History
+                            </a>
+                        {% endif %}
+                        
+                        <!-- User Info Display -->
+                        <span class="text-gray-700 flex items-center">
+                            <i class="fas fa-user-circle mr-1"></i>
+                            {{ current_user.username }}
+                        </span>
+                        
+                        <!-- Direct Logout Button -->
+                        <a href="{{ url_for('logout') }}" class="text-gray-700 hover:text-red-600 flex items-center">
+                            <i class="fas fa-sign-out-alt mr-1"></i>Logout
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('auth.login') }}" class="text-gray-700 hover:text-primary">Login</a>
+                        <a href="{{ url_for('auth.register') }}" class="bg-primary text-white px-4 py-2 rounded-md hover:bg-secondary">Register</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} mb-4 p-4 rounded-md {% if category == 'error' %}bg-red-100 border border-red-400 text-red-700{% elif category == 'success' %}bg-green-100 border border-green-400 text-green-700{% elif category == 'warning' %}bg-yellow-100 border border-yellow-400 text-yellow-700{% else %}bg-blue-100 border border-blue-400 text-blue-700{% endif %}">
+                        <div class="flex">
+                            <div class="flex-shrink-0">
+                                {% if category == 'error' %}
+                                    <i class="fas fa-exclamation-circle"></i>
+                                {% elif category == 'success' %}
+                                    <i class="fas fa-check-circle"></i>
+                                {% elif category == 'warning' %}
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                {% else %}
+                                    <i class="fas fa-info-circle"></i>
+                                {% endif %}
+                            </div>
+                            <div class="ml-3">
+                                {{ message }}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t mt-12">
+        <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+            <div class="text-center text-gray-500 text-sm">
+                <p>&copy; 2025 EV Predictive Maintenance System. Built with Flask and Machine Learning.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // Auto-hide flash messages after 5 seconds
+        setTimeout(function() {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function(alert) {
+                alert.style.transition = 'opacity 0.5s';
+                alert.style.opacity = '0';
+                setTimeout(function() {
+                    alert.remove();
+                }, 500);
+            });
+        }, 5000);
+    </script>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

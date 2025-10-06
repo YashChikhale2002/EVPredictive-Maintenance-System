@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - EV Predictive Maintenance{% endblock %}
+
+{% block content %}
+<div class="px-4 sm:px-6 lg:px-8">
+    <!-- Header -->
+    <div class="sm:flex sm:items-center">
+        <div class="sm:flex-auto">
+            <h1 class="text-2xl font-semibold text-gray-900">Admin Dashboard</h1>
+            <p class="mt-2 text-sm text-gray-700">
+                Monitor system statistics, users, vehicles, and maintenance requests.
+            </p>
+        </div>
+        <div class="mt-4 sm:mt-0 sm:ml-16 sm:flex-none">
+            <button type="button" onclick="refreshDashboard()" 
+                    class="inline-flex items-center justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 sm:w-auto">
+                <i class="fas fa-sync-alt mr-2"></i>
+                Refresh
+            </button>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="mt-8">
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <!-- Total Users -->
+            <div class="relative overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:px-6 sm:py-6">
+                <dt>
+                    <div class="absolute rounded-md bg-blue-500 p-3">
+                        <i class="fas fa-users text-white"></i>
+                    </div>
+                    <p class="ml-16 truncate text-sm font-medium text-gray-500">Total Users</p>
+                </dt>
+                <dd class="ml-16 flex items-baseline">
+                    <p class="text-2xl font-semibold text-gray-900">{{ stats.total_users }}</p>
+                </dd>
+            </div>
+
+            <!-- Total Vehicles -->
+            <div class="relative overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:px-6 sm:py-6">
+                <dt>
+                    <div class="absolute rounded-md bg-green-500 p-3">
+                        <i class="fas fa-car text-white"></i>
+                    </div>
+                    <p class="ml-16 truncate text-sm font-medium text-gray-500">Total Vehicles</p>
+                </dt>
+                <dd class="ml-16 flex items-baseline">
+                    <p class="text-2xl font-semibold text-gray-900">{{ stats.total_vehicles }}</p>
+                </dd>
+            </div>
+
+            <!-- Pending Maintenance -->
+            <div class="relative overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:px-6 sm:py-6">
+                <dt>
+                    <div class="absolute rounded-md bg-yellow-500 p-3">
+                        <i class="fas fa-clock text-white"></i>
+                    </div>
+                    <p class="ml-16 truncate text-sm font-medium text-gray-500">Pending Maintenance</p>
+                </dt>
+                <dd class="ml-16 flex items-baseline">
+                    <p class="text-2xl font-semibold text-gray-900">{{ stats.pending_maintenance }}</p>
+                </dd>
+            </div>
+
+            <!-- Completed Maintenance -->
+            <div class="relative overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:px-6 sm:py-6">
+                <dt>
+                    <div class="absolute rounded-md bg-purple-500 p-3">
+                        <i class="fas fa-check-circle text-white"></i>
+                    </div>
+                    <p class="ml-16 truncate text-sm font-medium text-gray-500">Completed Maintenance</p>
+                </dt>
+                <dd class="ml-16 flex items-baseline">
+                    <p class="text-2xl font-semibold text-gray-900">{{ stats.completed_maintenance }}</p>
+                </dd>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="mt-8">
+        <h2 class="text-lg font-medium text-gray-900 mb-4">Quick Actions</h2>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <a href="{{ url_for('admin.users') }}" 
+               class="relative rounded-lg border border-gray-300 bg-white px-6 py-4 shadow-sm hover:border-gray-400 hover:shadow-md transition duration-300">
+                <div class="flex items-center">
+                    <i class="fas fa-users text-blue-600 text-xl mr-3"></i>
+                    <span class="text-sm font-medium text-gray-900">Manage Users</span>
+                </div>
+            </a>
+            
+            <a href="{{ url_for('admin.vehicles') }}" 
+               class="relative rounded-lg border border-gray-300 bg-white px-6 py-4 shadow-sm hover:border-gray-400 hover:shadow-md transition duration-300">
+                <div class="flex items-center">
+                    <i class="fas fa-car text-green-600 text-xl mr-3"></i>
+                    <span class="text-sm font-medium text-gray-900">View Vehicles</span>
+                </div>
+            </a>
+            
+            <a href="{{ url_for('admin.maintenance') }}" 
+               class="relative rounded-lg border border-gray-300 bg-white px-6 py-4 shadow-sm hover:border-gray-400 hover:shadow-md transition duration-300">
+                <div class="flex items-center">
+                    <i class="fas fa-wrench text-yellow-600 text-xl mr-3"></i>
+                    <span class="text-sm font-medium text-gray-900">Maintenance Queue</span>
+                </div>
+            </a>
+            
+            <a href="{{ url_for('admin.predictions') }}" 
+               class="relative rounded-lg border border-gray-300 bg-white px-6 py-4 shadow-sm hover:border-gray-400 hover:shadow-md transition duration-300">
+                <div class="flex items-center">
+                    <i class="fas fa-chart-line text-purple-600 text-xl mr-3"></i>
+                    <span class="text-sm font-medium text-gray-900">ML Predictions</span>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <!-- Recent Maintenance Requests -->
+        <div class="bg-white shadow rounded-lg">
+            <div class="px-4 py-5 sm:p-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Recent Maintenance Requests</h3>
+                {% if recent_requests %}
+                    <div class="space-y-3">
+                        {% for request in recent_requests %}
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-md">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-900">
+                                        {{ request.make }} {{ request.model }} ({{ request.vin[:8] }}...)
+                                    </p>
+                                    <p class="text-xs text-gray-500">
+                                        {{ request.maintenance_type }} - {{ request.username }}
+                                    </p>
+                                </div>
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                                    {% if request.status == 'pending' %}bg-yellow-100 text-yellow-800
+                                    {% elif request.status == 'approved' %}bg-blue-100 text-blue-800
+                                    {% elif request.status == 'completed' %}bg-green-100 text-green-800
+                                    {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                    {{ request.status.title() }}
+                                </span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="mt-4">
+                        <a href="{{ url_for('admin.maintenance') }}" 
+                           class="text-sm font-medium text-blue-600 hover:text-blue-500">
+                            View all requests →
+                        </a>
+                    </div>
+                {% else %}
+                    <p class="text-sm text-gray-500">No recent maintenance requests</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Recent Users -->
+        <div class="bg-white shadow rounded-lg">
+            <div class="px-4 py-5 sm:p-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Recent Users</h3>
+                {% if recent_users %}
+                    <div class="space-y-3">
+                        {% for user in recent_users %}
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-md">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-900">{{ user.username }}</p>
+                                    <p class="text-xs text-gray-500">{{ user.email }}</p>
+                                </div>
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                                    {% if user.is_active %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}">
+                                    {% if user.is_active %}Active{% else %}Inactive{% endif %}
+                                </span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="mt-4">
+                        <a href="{{ url_for('admin.users') }}" 
+                           class="text-sm font-medium text-blue-600 hover:text-blue-500">
+                            View all users →
+                        </a>
+                    </div>
+                {% else %}
+                    <p class="text-sm text-gray-500">No recent users</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function refreshDashboard() {
+        location.reload();
+    }
+
+    // Auto-refresh every 5 minutes
+    setInterval(refreshDashboard, 300000);
+</script>
+{% endblock %}

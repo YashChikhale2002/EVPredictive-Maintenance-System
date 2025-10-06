@@ -1,0 +1,319 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - EV Predictive Maintenance{% endblock %}
+
+{% block content %}
+<div class="px-4 sm:px-6 lg:px-8">
+    <!-- Welcome Header -->
+    <div class="mb-8">
+        <h1 class="text-2xl font-semibold text-gray-900">Welcome, {{ current_user.username }}!</h1>
+        <p class="mt-2 text-sm text-gray-700">
+            Monitor your electric vehicles and stay on top of maintenance schedules.
+        </p>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 mb-8">
+        <!-- Total Vehicles -->
+        <div class="relative overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:px-6">
+            <dt>
+                <div class="absolute rounded-md bg-blue-500 p-3">
+                    <i class="fas fa-car text-white"></i>
+                </div>
+                <p class="ml-16 truncate text-sm font-medium text-gray-500">My Vehicles</p>
+            </dt>
+            <dd class="ml-16 flex items-baseline">
+                <p class="text-2xl font-semibold text-gray-900">{{ stats.total_vehicles }}</p>
+            </dd>
+        </div>
+
+        <!-- Pending Maintenance -->
+        <div class="relative overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:px-6">
+            <dt>
+                <div class="absolute rounded-md bg-yellow-500 p-3">
+                    <i class="fas fa-clock text-white"></i>
+                </div>
+                <p class="ml-16 truncate text-sm font-medium text-gray-500">Pending Requests</p>
+            </dt>
+            <dd class="ml-16 flex items-baseline">
+                <p class="text-2xl font-semibold text-gray-900">{{ stats.pending_maintenance }}</p>
+            </dd>
+        </div>
+
+        <!-- Completed Maintenance -->
+        <div class="relative overflow-hidden rounded-lg bg-white px-4 py-5 shadow sm:px-6">
+            <dt>
+                <div class="absolute rounded-md bg-green-500 p-3">
+                    <i class="fas fa-check-circle text-white"></i>
+                </div>
+                <p class="ml-16 truncate text-sm font-medium text-gray-500">Completed</p>
+            </dt>
+            <dd class="ml-16 flex items-baseline">
+                <p class="text-2xl font-semibold text-gray-900">{{ stats.completed_maintenance }}</p>
+            </dd>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="mb-8">
+        <h2 class="text-lg font-medium text-gray-900 mb-4">Quick Actions</h2>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <a href="{{ url_for('user.add_vehicle') }}" 
+               class="relative rounded-lg border border-gray-300 bg-white px-6 py-4 shadow-sm hover:border-blue-400 hover:shadow-md transition duration-300">
+                <div class="flex items-center">
+                    <i class="fas fa-plus text-blue-600 text-xl mr-3"></i>
+                    <span class="text-sm font-medium text-gray-900">Add Vehicle</span>
+                </div>
+            </a>
+            
+            <a href="{{ url_for('user.schedule_maintenance') }}" 
+               class="relative rounded-lg border border-gray-300 bg-white px-6 py-4 shadow-sm hover:border-green-400 hover:shadow-md transition duration-300">
+                <div class="flex items-center">
+                    <i class="fas fa-calendar-plus text-green-600 text-xl mr-3"></i>
+                    <span class="text-sm font-medium text-gray-900">Schedule Maintenance</span>
+                </div>
+            </a>
+            
+            <a href="{{ url_for('user.vehicles') }}" 
+               class="relative rounded-lg border border-gray-300 bg-white px-6 py-4 shadow-sm hover:border-purple-400 hover:shadow-md transition duration-300">
+                <div class="flex items-center">
+                    <i class="fas fa-car text-purple-600 text-xl mr-3"></i>
+                    <span class="text-sm font-medium text-gray-900">My Vehicles</span>
+                </div>
+            </a>
+            
+            <a href="{{ url_for('user.maintenance_history') }}" 
+               class="relative rounded-lg border border-gray-300 bg-white px-6 py-4 shadow-sm hover:border-yellow-400 hover:shadow-md transition duration-300">
+                <div class="flex items-center">
+                    <i class="fas fa-history text-yellow-600 text-xl mr-3"></i>
+                    <span class="text-sm font-medium text-gray-900">History</span>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Recent Activity Grid -->
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <!-- My Vehicles -->
+        <div class="bg-white shadow rounded-lg">
+            <div class="px-4 py-5 sm:p-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">My Vehicles</h3>
+                {% if vehicles %}
+                    <div class="space-y-3">
+                        {% for vehicle in vehicles[:3] %}
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-md">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-900">
+                                        {{ vehicle.make }} {{ vehicle.model }} ({{ vehicle.year }})
+                                    </p>
+                                    <p class="text-xs text-gray-500">
+                                        VIN: {{ vehicle.vin[:8] }}... • 
+                                        {% if vehicle.mileage %}{{ "%.0f"|format(vehicle.mileage) }} miles{% else %}Mileage not set{% endif %}
+                                    </p>
+                                </div>
+                                <a href="{{ url_for('user.vehicle_details', vehicle_id=vehicle.id) }}" 
+                                   class="text-blue-600 hover:text-blue-500">
+                                    <i class="fas fa-arrow-right"></i>
+                                </a>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    {% if vehicles|length > 3 %}
+                        <div class="mt-4">
+                            <a href="{{ url_for('user.vehicles') }}" 
+                               class="text-sm font-medium text-blue-600 hover:text-blue-500">
+                                View all {{ vehicles|length }} vehicles →
+                            </a>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-car text-gray-400 text-3xl mb-2"></i>
+                        <p class="text-sm text-gray-500 mb-3">No vehicles added yet</p>
+                        <a href="{{ url_for('user.add_vehicle') }}" 
+                           class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700">
+                            <i class="fas fa-plus mr-2"></i>
+                            Add Your First Vehicle
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Recent Maintenance Requests -->
+        <div class="bg-white shadow rounded-lg">
+            <div class="px-4 py-5 sm:p-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Recent Maintenance</h3>
+                {% if maintenance_requests %}
+                    <div class="space-y-3">
+                        {% for request in maintenance_requests %}
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-md">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-900">
+                                        {{ request.maintenance_type }}
+                                    </p>
+                                    <p class="text-xs text-gray-500">
+                                        {{ request.make }} {{ request.model }} • 
+                                        {{ request.requested_date|safe_strftime('%Y-%m-%d') }}
+                                    </p>
+                                </div>
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                                    {% if request.status == 'pending' %}bg-yellow-100 text-yellow-800
+                                    {% elif request.status == 'approved' %}bg-blue-100 text-blue-800
+                                    {% elif request.status == 'completed' %}bg-green-100 text-green-800
+                                    {% elif request.status == 'rejected' %}bg-red-100 text-red-800
+                                    {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                    {{ request.status.title() }}
+                                </span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="mt-4">
+                        <a href="{{ url_for('user.maintenance_history') }}" 
+                           class="text-sm font-medium text-blue-600 hover:text-blue-500">
+                            View all maintenance history →
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-wrench text-gray-400 text-3xl mb-2"></i>
+                        <p class="text-sm text-gray-500 mb-3">No maintenance requests yet</p>
+                        <a href="{{ url_for('user.schedule_maintenance') }}" 
+                           class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-green-600 hover:bg-green-700">
+                            <i class="fas fa-calendar-plus mr-2"></i>
+                            Schedule Maintenance
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Predictions Section -->
+    {% if predictions %}
+        <div class="mt-8">
+            <div class="bg-white shadow rounded-lg">
+                <div class="px-4 py-5 sm:p-6">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">
+                        <i class="fas fa-robot text-blue-600 mr-2"></i>
+                        AI Health Predictions
+                    </h3>
+                    <div class="space-y-4">
+                        {% for prediction in predictions %}
+                            <div class="border border-gray-200 rounded-lg p-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="text-sm font-medium text-gray-900">
+                                        {{ prediction.make }} {{ prediction.model }} ({{ prediction.vin[:8] }}...)
+                                    </h4>
+                                    <span class="text-xs text-gray-500">
+                                        {{ prediction.prediction_date|safe_strftime('%Y-%m-%d') }}
+                                    </span>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="flex-1">
+                                        <div class="flex items-center justify-between text-sm">
+                                            <span class="text-gray-600">{{ prediction.prediction_type.replace('_', ' ').title() }}</span>
+                                            <span class="font-medium 
+                                                {% if prediction.predicted_value >= 80 %}text-green-600
+                                                {% elif prediction.predicted_value >= 60 %}text-yellow-600
+                                                {% else %}text-red-600{% endif %}">
+                                                {{ "%.1f"|format(prediction.predicted_value) }}%
+                                            </span>
+                                        </div>
+                                        <div class="mt-1 bg-gray-200 rounded-full h-2">
+                                            <div class="h-2 rounded-full 
+                                                {% if prediction.predicted_value >= 80 %}bg-green-500
+                                                {% elif prediction.predicted_value >= 60 %}bg-yellow-500
+                                                {% else %}bg-red-500{% endif %}" 
+                                                 style="width: {{ prediction.predicted_value }}%">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Health Alerts Section -->
+    {% if vehicles %}
+        <div class="mt-8">
+            <div class="bg-gradient-to-r from-orange-50 to-red-50 border border-orange-200 rounded-lg p-6">
+                <h3 class="text-lg font-medium text-orange-900 mb-4">
+                    <i class="fas fa-exclamation-triangle text-orange-600 mr-2"></i>
+                    Vehicle Health Alerts
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {% for vehicle in vehicles %}
+                        <div class="bg-white rounded-lg p-4 border border-orange-200">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="text-sm font-medium text-gray-900">
+                                    {{ vehicle.make }} {{ vehicle.model }}
+                                </h4>
+                                <a href="{{ url_for('user.generate_vehicle_prediction', vehicle_id=vehicle.id) }}" 
+                                   class="text-xs bg-blue-600 text-white px-2 py-1 rounded hover:bg-blue-700">
+                                    Generate Prediction
+                                </a>
+                            </div>
+                            <p class="text-xs text-gray-600 mb-2">
+                                Last Service: {{ vehicle.last_service_date|safe_strftime('%Y-%m-%d') or 'Never' }}
+                            </p>
+                            <div class="text-sm">
+                                {% if vehicle.mileage and vehicle.mileage > 50000 %}
+                                    <span class="text-orange-600">⚠️ High mileage - consider comprehensive check</span>
+                                {% elif not vehicle.last_service_date %}
+                                    <span class="text-red-600">⚠️ No service history - schedule inspection</span>
+                                {% else %}
+                                    <span class="text-green-600">✅ Vehicle status looks good</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Tips Section -->
+    <div class="mt-8">
+        <div class="bg-blue-50 border border-blue-200 rounded-lg p-6">
+            <h3 class="text-lg font-medium text-blue-900 mb-4">
+                <i class="fas fa-lightbulb text-blue-600 mr-2"></i>
+                Pro Tips for EV Maintenance
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="text-sm text-blue-800">
+                    <strong>Regular Monitoring:</strong> Check your vehicle health predictions weekly to stay ahead of potential issues.
+                </div>
+                <div class="text-sm text-blue-800">
+                    <strong>Proactive Maintenance:</strong> Schedule maintenance when battery health drops below 85% for optimal performance.
+                </div>
+                <div class="text-sm text-blue-800">
+                    <strong>Data Quality:</strong> More sensor data leads to more accurate predictions and better maintenance planning.
+                </div>
+                <div class="text-sm text-blue-800">
+                    <strong>Cost Savings:</strong> Preventive maintenance can save up to 40% compared to reactive repairs.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Auto-refresh dashboard data every 5 minutes
+setInterval(function() {
+    // You can add AJAX calls here to refresh specific sections
+    console.log('Dashboard auto-refresh triggered');
+}, 300000);
+
+// Add click tracking for analytics
+document.querySelectorAll('a[href^="/user/"]').forEach(function(link) {
+    link.addEventListener('click', function() {
+        console.log('User navigation:', this.href);
+    });
+});
+</script>
+{% endblock %}

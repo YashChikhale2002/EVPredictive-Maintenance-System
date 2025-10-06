@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block title %}EV Predictive Maintenance System{% endblock %}
+
+{% block content %}
+<div class="relative overflow-hidden">
+    <!-- Hero Section -->
+    <div class="relative bg-gradient-to-r from-blue-600 to-indigo-700 py-16 sm:py-20">
+        <div class="absolute inset-0 bg-black opacity-10"></div>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h1 class="text-4xl font-extrabold text-white sm:text-5xl md:text-6xl">
+                    <span class="block">EV Predictive</span>
+                    <span class="block text-blue-200">Maintenance System</span>
+                </h1>
+                <p class="mt-6 max-w-lg mx-auto text-xl text-blue-100 sm:max-w-3xl">
+                    Advanced machine learning powered maintenance predictions for electric vehicles. 
+                    Reduce downtime, optimize performance, and extend vehicle lifespan.
+                </p>
+                <div class="mt-10 max-w-sm mx-auto sm:max-w-none sm:flex sm:justify-center">
+                    <div class="space-y-4 sm:space-y-0 sm:mx-auto sm:inline-grid sm:grid-cols-2 sm:gap-5">
+                        <a href="{{ url_for('auth.register') }}" 
+                           class="flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-blue-700 bg-white hover:bg-blue-50 md:py-4 md:text-lg md:px-10 transition duration-300">
+                            <i class="fas fa-user-plus mr-2"></i>
+                            Get Started
+                        </a>
+                        <a href="{{ url_for('auth.login') }}" 
+                           class="flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-white bg-blue-500 hover:bg-blue-600 md:py-4 md:text-lg md:px-10 transition duration-300">
+                            <i class="fas fa-sign-in-alt mr-2"></i>
+                            Sign In
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h2 class="text-3xl font-extrabold text-gray-900 sm:text-4xl">
+                    Intelligent EV Maintenance
+                </h2>
+                <p class="mt-4 max-w-2xl mx-auto text-xl text-gray-500">
+                    Leverage the power of artificial intelligence to predict and prevent vehicle issues before they happen.
+                </p>
+            </div>
+
+            <div class="mt-16">
+                <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+                    <!-- Feature 1 -->
+                    <div class="relative bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition duration-300">
+                        <div>
+                            <span class="rounded-lg inline-flex p-3 bg-blue-600 text-white">
+                                <i class="fas fa-brain text-2xl"></i>
+                            </span>
+                        </div>
+                        <div class="mt-4">
+                            <h3 class="text-lg font-medium text-gray-900">ML-Powered Predictions</h3>
+                            <p class="mt-2 text-base text-gray-500">
+                                Advanced machine learning algorithms analyze sensor data to predict battery health, motor issues, and maintenance needs.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Feature 2 -->
+                    <div class="relative bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition duration-300">
+                        <div>
+                            <span class="rounded-lg inline-flex p-3 bg-green-600 text-white">
+                                <i class="fas fa-chart-line text-2xl"></i>
+                            </span>
+                        </div>
+                        <div class="mt-4">
+                            <h3 class="text-lg font-medium text-gray-900">Real-time Monitoring</h3>
+                            <p class="mt-2 text-base text-gray-500">
+                                Continuous monitoring of vehicle health metrics with instant alerts for critical issues.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Feature 3 -->
+                    <div class="relative bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition duration-300">
+                        <div>
+                            <span class="rounded-lg inline-flex p-3 bg-purple-600 text-white">
+                                <i class="fas fa-wrench text-2xl"></i>
+                            </span>
+                        </div>
+                        <div class="mt-4">
+                            <h3 class="text-lg font-medium text-gray-900">Smart Scheduling</h3>
+                            <p class="mt-2 text-base text-gray-500">
+                                Intelligent maintenance scheduling based on actual vehicle condition and usage patterns.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Feature 4 -->
+                    <div class="relative bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition duration-300">
+                        <div>
+                            <span class="rounded-lg inline-flex p-3 bg-red-600 text-white">
+                                <i class="fas fa-battery-three-quarters text-2xl"></i>
+                            </span>
+                        </div>
+                        <div class="mt-4">
+                            <h3 class="text-lg font-medium text-gray-900">Battery Health Tracking</h3>
+                            <p class="mt-2 text-base text-gray-500">
+                                Comprehensive battery health analysis with degradation predictions and optimization recommendations.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Feature 5 -->
+                    <div class="relative bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition duration-300">
+                        <div>
+                            <span class="rounded-lg inline-flex p-3 bg-yellow-600 text-white">
+                                <i class="fas fa-shield-alt text-2xl"></i>
+                            </span>
+                        </div>
+                        <div class="mt-4">
+                            <h3 class="text-lg font-medium text-gray-900">Preventive Maintenance</h3>
+                            <p class="mt-2 text-base text-gray-500">
+                                Prevent costly breakdowns with predictive maintenance alerts and recommendations.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Feature 6 -->
+                    <div class="relative bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition duration-300">
+                        <div>
+                            <span class="rounded-lg inline-flex p-3 bg-indigo-600 text-white">
+                                <i class="fas fa-users-cog text-2xl"></i>
+                            </span>
+                        </div>
+                        <div class="mt-4">
+                            <h3 class="text-lg font-medium text-gray-900">Fleet Management</h3>
+                            <p class="mt-2 text-base text-gray-500">
+                                Comprehensive fleet management tools for monitoring multiple vehicles and optimizing operations.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- How It Works Section -->
+    <div class="py-16 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h2 class="text-3xl font-extrabold text-gray-900 sm:text-4xl">
+                    How It Works
+                </h2>
+                <p class="mt-4 max-w-2xl mx-auto text-xl text-gray-500">
+                    Simple steps to get started with predictive maintenance for your electric vehicles.
+                </p>
+            </div>
+
+            <div class="mt-16">
+                <div class="grid grid-cols-1 gap-8 md:grid-cols-3">
+                    <div class="text-center">
+                        <div class="flex items-center justify-center h-16 w-16 rounded-full bg-blue-600 text-white mx-auto mb-4">
+                            <span class="text-xl font-bold">1</span>
+                        </div>
+                        <h3 class="text-lg font-medium text-gray-900 mb-2">Register & Add Vehicles</h3>
+                        <p class="text-gray-500">Create your account and add your electric vehicles to the system with basic information.</p>
+                    </div>
+
+                    <div class="text-center">
+                        <div class="flex items-center justify-center h-16 w-16 rounded-full bg-blue-600 text-white mx-auto mb-4">
+                            <span class="text-xl font-bold">2</span>
+                        </div>
+                        <h3 class="text-lg font-medium text-gray-900 mb-2">Monitor & Collect Data</h3>
+                        <p class="text-gray-500">Our system collects sensor data from your vehicles to build comprehensive health profiles.</p>
+                    </div>
+
+                    <div class="text-center">
+                        <div class="flex items-center justify-center h-16 w-16 rounded-full bg-blue-600 text-white mx-auto mb-4">
+                            <span class="text-xl font-bold">3</span>
+                        </div>
+                        <h3 class="text-lg font-medium text-gray-900 mb-2">Get Predictions & Maintain</h3>
+                        <p class="text-gray-500">Receive AI-powered predictions and schedule maintenance before issues become problems.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CTA Section -->
+    <div class="bg-blue-700">
+        <div class="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:py-16 lg:px-8 lg:flex lg:items-center lg:justify-between">
+            <h2 class="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+                <span class="block">Ready to optimize your EV maintenance?</span>
+                <span class="block text-blue-200">Start preventing issues today.</span>
+            </h2>
+            <div class="mt-8 flex lg:mt-0 lg:flex-shrink-0">
+                <div class="inline-flex rounded-md shadow">
+                    <a href="{{ url_for('auth.register') }}" 
+                       class="inline-flex items-center justify-center px-5 py-3 border border-transparent text-base font-medium rounded-md text-blue-600 bg-white hover:bg-blue-50 transition duration-300">
+                        <i class="fas fa-rocket mr-2"></i>
+                        Get Started Free
+                    </a>
+                </div>
+                <div class="ml-3 inline-flex rounded-md shadow">
+                    <a href="{{ url_for('auth.login') }}" 
+                       class="inline-flex items-center justify-center px-5 py-3 border border-transparent text-base font-medium rounded-md text-white bg-blue-500 hover:bg-blue-600 transition duration-300">
+                        <i class="fas fa-sign-in-alt mr-2"></i>
+                        Sign In
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

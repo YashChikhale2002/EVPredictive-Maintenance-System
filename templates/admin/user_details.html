@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block title %}User Details - {{ user.username }} - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="px-4 sm:px-6 lg:px-8">
+    <!-- Breadcrumb -->
+    <nav class="flex mb-8" aria-label="Breadcrumb">
+        <ol class="flex items-center space-x-4">
+            <li>
+                <a href="{{ url_for('admin.users') }}" class="text-gray-400 hover:text-gray-500">
+                    <i class="fas fa-users mr-1"></i>
+                    Users
+                </a>
+            </li>
+            <li>
+                <div class="flex items-center">
+                    <i class="fas fa-chevron-right text-gray-400 mr-4"></i>
+                    <span class="text-sm font-medium text-gray-900">{{ user.username }}</span>
+                </div>
+            </li>
+        </ol>
+    </nav>
+
+    <!-- User Header -->
+    <div class="bg-white shadow rounded-lg mb-8">
+        <div class="px-4 py-5 sm:p-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 h-16 w-16 bg-blue-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-blue-600 text-2xl"></i>
+                    </div>
+                    <div class="ml-6">
+                        <h1 class="text-2xl font-bold text-gray-900">{{ user.username }}</h1>
+                        <p class="text-lg text-gray-500">{{ user.email }}</p>
+                        <div class="mt-2 flex items-center space-x-2">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                                {% if user.is_active %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}">
+                                {% if user.is_active %}
+                                    <i class="fas fa-check-circle mr-1"></i>Active
+                                {% else %}
+                                    <i class="fas fa-times-circle mr-1"></i>Inactive
+                                {% endif %}
+                            </span>
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                <i class="fas fa-user-tag mr-1"></i>{{ user.role.title() }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex space-x-3">
+                    <a href="{{ url_for('admin.toggle_user_status', user_id=user.id) }}" 
+                       class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md 
+                       {% if user.is_active %}text-red-700 bg-red-100 hover:bg-red-200{% else %}text-green-700 bg-green-100 hover:bg-green-200{% endif %}"
+                       onclick="return confirm('Are you sure you want to {% if user.is_active %}deactivate{% else %}activate{% endif %} this user?')">
+                        {% if user.is_active %}
+                            <i class="fas fa-user-slash mr-2"></i>
+                            Deactivate
+                        {% else %}
+                            <i class="fas fa-user-check mr-2"></i>
+                            Activate
+                        {% endif %}
+                    </a>
+                </div>
+            </div>
+
+            <!-- User Statistics -->
+            <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-3">
+                <div class="bg-gray-50 overflow-hidden rounded-lg p-4">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-car text-blue-600 text-xl"></i>
+                        </div>
+                        <div class="ml-3">
+                            <dt class="text-sm font-medium text-gray-500">Total Vehicles</dt>
+                            <dd class="text-lg font-medium text-gray-900">{{ vehicles|length }}</dd>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 overflow-hidden rounded-lg p-4">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-wrench text-green-600 text-xl"></i>
+                        </div>
+                        <div class="ml-3">
+                            <dt class="text-sm font-medium text-gray-500">Maintenance Requests</dt>
+                            <dd class="text-lg font-medium text-gray-900">{{ maintenance_requests|length }}</dd>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 overflow-hidden rounded-lg p-4">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-calendar text-purple-600 text-xl"></i>
+                        </div>
+                        <div class="ml-3">
+                            <dt class="text-sm font-medium text-gray-500">Member Since</dt>
+                            <dd class="text-lg font-medium text-gray-900">
+                                {{ user.created_at[:10] if user.created_at else 'Unknown' }}
+                            </dd>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-2">
+        <!-- User's Vehicles -->
+        <div class="bg-white shadow rounded-lg">
+            <div class="px-4 py-5 sm:p-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">
+                    <i class="fas fa-car text-blue-600 mr-2"></i>
+                    User's Vehicles
+                </h3>
+                {% if vehicles %}
+                    <div class="space-y-4">
+                        {% for vehicle in vehicles %}
+                            <div class="border border-gray-200 rounded-lg p-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="text-sm font-medium text-gray-900">
+                                        {{ vehicle.make }} {{ vehicle.model }}
+                                    </h4>
+                                    <span class="text-xs text-gray-500">{{ vehicle.year }}</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2 text-xs text-gray-600">
+                                    <div>VIN: {{ vehicle.vin[:8] }}...</div>
+                                    {% if vehicle.mileage %}
+                                        <div>{{ "%.0f"|format(vehicle.mileage) }} miles</div>
+                                    {% endif %}
+                                    {% if vehicle.battery_capacity %}
+                                        <div>{{ vehicle.battery_capacity }} kWh</div>
+                                    {% endif %}
+                                    <div>Added: {{ vehicle.created_at[:10] if vehicle.created_at else 'Unknown' }}</div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-8">
+                        <i class="fas fa-car text-gray-400 text-3xl mb-4"></i>
+                        <p class="text-sm text-gray-500">No vehicles registered</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Maintenance History -->
+        <div class="bg-white shadow rounded-lg">
+            <div class="px-4 py-5 sm:p-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">
+                    <i class="fas fa-history text-green-600 mr-2"></i>
+                    Maintenance History
+                </h3>
+                {% if maintenance_requests %}
+                    <div class="space-y-4">
+                        {% for request in maintenance_requests %}
+                            <div class="border border-gray-200 rounded-lg p-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="text-sm font-medium text-gray-900">
+                                        {{ request.maintenance_type }}
+                                    </h4>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                                        {% if request.status == 'pending' %}bg-yellow-100 text-yellow-800
+                                        {% elif request.status == 'approved' %}bg-blue-100 text-blue-800
+                                        {% elif request.status == 'completed' %}bg-green-100 text-green-800
+                                        {% elif request.status == 'rejected' %}bg-red-100 text-red-800
+                                        {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                        {{ request.status.title() }}
+                                    </span>
+                                </div>
+                                <div class="text-xs text-gray-600">
+                                    <div>Vehicle: {{ request.make }} {{ request.model }}</div>
+                                    <div>Requested: {{ request.requested_date|safe_strftime('%Y-%m-%d') }}</div>
+                                    {% if request.description %}
+                                        <div class="mt-1 text-gray-500">{{ request.description[:80] }}{% if request.description|length > 80 %}...{% endif %}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-8">
+                        <i class="fas fa-wrench text-gray-400 text-3xl mb-4"></i>
+                        <p class="text-sm text-gray-500">No maintenance history</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Activity Summary -->
+    <div class="mt-8 bg-white shadow rounded-lg">
+        <div class="px-4 py-5 sm:p-6">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">
+                <i class="fas fa-chart-bar text-purple-600 mr-2"></i>
+                Activity Summary
+            </h3>
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-4">
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-blue-600">{{ vehicles|length }}</div>
+                    <div class="text-sm text-gray-500">Vehicles Owned</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-yellow-600">
+                        {{ maintenance_requests|selectattr('status', 'equalto', 'pending')|list|length }}
+                    </div>
+                    <div class="text-sm text-gray-500">Pending Requests</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-green-600">
+                        {{ maintenance_requests|selectattr('status', 'equalto', 'completed')|list|length }}
+                    </div>
+                    <div class="text-sm text-gray-500">Completed Services</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-purple-600">
+                        {% set total_mileage = vehicles|selectattr('mileage')|map(attribute='mileage')|sum %}
+                        {% if total_mileage %}{{ "%.0f"|format(total_mileage) }}{% else %}0{% endif %}
+                    </div>
+                    <div class="text-sm text-gray-500">Total Miles</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

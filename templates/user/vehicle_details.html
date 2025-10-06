@@ -1,0 +1,1044 @@
+{% extends "base.html" %}
+
+{% block title %}{{ vehicle.make }} {{ vehicle.model }} - Vehicle Details{% endblock %}
+
+{% block content %}
+<div class="px-4 sm:px-6 lg:px-8">
+    <!-- Header -->
+    <div class="mb-8">
+        <nav class="flex" aria-label="Breadcrumb">
+            <ol class="flex items-center space-x-4">
+                <li>
+                    <a href="{{ url_for('user.vehicles') }}" class="text-gray-400 hover:text-gray-500 transition duration-200">
+                        <i class="fas fa-car mr-1"></i>
+                        My Vehicles
+                    </a>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <i class="fas fa-chevron-right text-gray-400 mr-4"></i>
+                        <span class="text-sm font-medium text-gray-900">
+                            {{ vehicle.make }} {{ vehicle.model }}
+                        </span>
+                    </div>
+                </li>
+            </ol>
+        </nav>
+    </div>
+
+    <!-- Vehicle Header Card -->
+    <div class="bg-white shadow-xl rounded-lg mb-8 overflow-hidden">
+        <div class="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 h-20 w-20 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                        <i class="fas fa-car text-white text-3xl"></i>
+                    </div>
+                    <div class="ml-6">
+                        <h1 class="text-3xl font-bold text-white">
+                            {{ vehicle.make }} {{ vehicle.model }}
+                        </h1>
+                        <p class="text-xl text-blue-100">{{ vehicle.year }} Model</p>
+                        <div class="mt-2 flex items-center space-x-3">
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-white bg-opacity-20 text-white">
+                                <i class="fas fa-calendar mr-1"></i>
+                                {% if vehicle.purchase_date %}
+                                    {% set purchase_year = vehicle.purchase_date.year if vehicle.purchase_date.year else 2020 %}
+                                    {% set age = (2025 - purchase_year) %}
+                                    {{ age }} year{{ 's' if age != 1 else '' }} old
+                                {% else %}
+                                    Age unknown
+                                {% endif %}
+                            </span>
+                            {% if vehicle.mileage %}
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium 
+                                    {% if vehicle.mileage < 25000 %}bg-green-400 bg-opacity-30
+                                    {% elif vehicle.mileage < 75000 %}bg-yellow-400 bg-opacity-30
+                                    {% else %}bg-red-400 bg-opacity-30{% endif %} text-white">
+                                    <i class="fas fa-road mr-1"></i>
+                                    {{ "%.0f"|format(vehicle.mileage) }} miles
+                                </span>
+                            {% endif %}
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-white bg-opacity-20 text-white" 
+                                  onclick="copyVIN()" style="cursor: pointer;" title="Click to copy VIN">
+                                <i class="fas fa-fingerprint mr-1"></i>
+                                VIN: {{ vehicle.vin[:8] }}...
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex flex-col space-y-3">
+                    <a href="{{ url_for('user.generate_vehicle_prediction', vehicle_id=vehicle.id) }}"
+                       class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-green-700 bg-white hover:bg-gray-50 transition duration-200">
+                        <i class="fas fa-chart-line mr-2"></i>
+                        Generate Prediction
+                    </a>
+                    <a href="{{ url_for('user.schedule_maintenance') }}?vehicle_id={{ vehicle.id }}"
+                       class="inline-flex items-center px-4 py-2 border border-white text-sm font-medium rounded-md text-white bg-transparent hover:bg-white hover:bg-opacity-20 transition duration-200">
+                        <i class="fas fa-wrench mr-2"></i>
+                        Schedule Maintenance
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vehicle Specifications Grid -->
+        <div class="px-6 py-6 bg-gray-50">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">Vehicle Specifications</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6">
+                <div class="text-center">
+                    <dt class="text-sm font-medium text-gray-500">VIN Number</dt>
+                    <dd class="mt-1 text-sm text-gray-900 font-mono break-all">{{ vehicle.vin }}</dd>
+                </div>
+                {% if vehicle.battery_capacity %}
+                    <div class="text-center">
+                        <dt class="text-sm font-medium text-gray-500">Battery</dt>
+                        <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ vehicle.battery_capacity }} kWh</dd>
+                    </div>
+                {% endif %}
+                {% if vehicle.motor_type %}
+                    <div class="text-center">
+                        <dt class="text-sm font-medium text-gray-500">Motor Type</dt>
+                        <dd class="mt-1 text-sm text-gray-900">{{ vehicle.motor_type }}</dd>
+                    </div>
+                {% endif %}
+                {% if vehicle.mileage %}
+                    <div class="text-center">
+                        <dt class="text-sm font-medium text-gray-500">Odometer</dt>
+                        <dd class="mt-1 text-sm text-gray-900 font-semibold">{{ "%.0f"|format(vehicle.mileage) }} mi</dd>
+                    </div>
+                {% endif %}
+                {% if vehicle.purchase_date %}
+                    <div class="text-center">
+                        <dt class="text-sm font-medium text-gray-500">Purchase Date</dt>
+                        <dd class="mt-1 text-sm text-gray-900">{{ vehicle.purchase_date|safe_strftime('%m/%d/%Y') }}</dd>
+                    </div>
+                {% endif %}
+                {% if vehicle.last_service_date %}
+                    <div class="text-center">
+                        <dt class="text-sm font-medium text-gray-500">Last Service</dt>
+                        <dd class="mt-1 text-sm text-gray-900">{{ vehicle.last_service_date|safe_strftime('%m/%d/%Y') }}</dd>
+                    </div>
+                {% else %}
+                    <div class="text-center">
+                        <dt class="text-sm font-medium text-gray-500">Last Service</dt>
+                        <dd class="mt-1 text-sm text-red-600">No service record</dd>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
+        <!-- Left Column - Health Predictions -->
+        <div class="lg:col-span-2 space-y-8">
+            <!-- AI Health Predictions -->
+            <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+                <div class="bg-gradient-to-r from-purple-600 to-blue-600 px-6 py-4">
+                    <h3 class="text-lg font-medium text-white flex items-center">
+                        <i class="fas fa-robot mr-2"></i>
+                        AI Health Predictions & Analytics
+                    </h3>
+                </div>
+                <div class="p-6">
+                    {% if predictions %}
+                        <div class="space-y-6">
+                            {% for prediction in predictions %}
+                                <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition duration-200 bg-gradient-to-r from-gray-50 to-white">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <div>
+                                            <h4 class="text-lg font-semibold text-gray-900">
+                                                {{ prediction.prediction_type.replace('_', ' ').title() }}
+                                            </h4>
+                                            <span class="text-xs text-gray-500">
+                                                <i class="fas fa-clock mr-1"></i>
+                                                Generated: {{ prediction.prediction_date|safe_datetime('%B %d, %Y at %I:%M %p') }}
+                                            </span>
+                                        </div>
+                                        <div class="text-right">
+                                            <span class="text-2xl font-bold 
+                                                {% if prediction.predicted_value >= 80 %}text-green-600
+                                                {% elif prediction.predicted_value >= 60 %}text-yellow-600
+                                                {% else %}text-red-600{% endif %}">
+                                                {{ "%.1f"|format(prediction.predicted_value) }}%
+                                            </span>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Health Score Bar -->
+                                    <div class="mb-4">
+                                        <div class="flex items-center justify-between text-sm mb-2">
+                                            <span class="text-gray-600 font-medium">Health Score</span>
+                                            <span class="text-xs text-gray-500">Confidence: {{ "%.1f"|format(prediction.confidence) }}%</span>
+                                        </div>
+                                        <div class="bg-gray-200 rounded-full h-4 relative overflow-hidden">
+                                            <div class="h-4 rounded-full transition-all duration-1000 ease-out health-bar
+                                                {% if prediction.predicted_value >= 80 %}bg-gradient-to-r from-green-400 to-green-600
+                                                {% elif prediction.predicted_value >= 60 %}bg-gradient-to-r from-yellow-400 to-yellow-600
+                                                {% else %}bg-gradient-to-r from-red-400 to-red-600{% endif %}" 
+                                                 style="width: 0%" data-width="{{ prediction.predicted_value }}%">
+                                            </div>
+                                            <div class="absolute inset-0 flex items-center justify-center">
+                                                <span class="text-xs font-medium text-white drop-shadow">
+                                                    {{ "%.1f"|format(prediction.predicted_value) }}%
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Status and Recommendation -->
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center">
+                                            {% if prediction.predicted_value >= 80 %}
+                                                <div class="flex items-center text-green-600">
+                                                    <i class="fas fa-check-circle mr-2"></i>
+                                                    <span class="font-medium">Excellent Condition</span>
+                                                </div>
+                                            {% elif prediction.predicted_value >= 60 %}
+                                                <div class="flex items-center text-yellow-600">
+                                                    <i class="fas fa-exclamation-triangle mr-2"></i>
+                                                    <span class="font-medium">Monitor Closely</span>
+                                                </div>
+                                            {% else %}
+                                                <div class="flex items-center text-red-600">
+                                                    <i class="fas fa-times-circle mr-2"></i>
+                                                    <span class="font-medium">Attention Required</span>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        <button onclick="showPredictionDetails({{ prediction.id }})" 
+                                                class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                                            <i class="fas fa-info-circle mr-1"></i>Details
+                                        </button>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Prediction Insights -->
+                        <div class="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                            <div class="flex">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-lightbulb text-blue-400 text-xl"></i>
+                                </div>
+                                <div class="ml-3">
+                                    <h3 class="text-sm font-medium text-blue-800">AI Insights</h3>
+                                    <div class="mt-2 text-sm text-blue-700">
+                                        <p>Our machine learning models analyze your vehicle's sensor data, usage patterns, and maintenance history to provide accurate health predictions. Higher confidence scores indicate more reliable predictions based on available data.</p>
+                                        <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                            <div class="flex items-center">
+                                                <i class="fas fa-database text-blue-500 mr-2"></i>
+                                                <span class="text-xs">Data Points: {{ sensor_data|length }}</span>
+                                            </div>
+                                            <div class="flex items-center">
+                                                <i class="fas fa-chart-line text-blue-500 mr-2"></i>
+                                                <span class="text-xs">Predictions: {{ predictions|length }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-12">
+                            <div class="mx-auto h-24 w-24 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center mb-6">
+                                <i class="fas fa-chart-line text-white text-3xl"></i>
+                            </div>
+                            <h3 class="text-lg font-medium text-gray-900 mb-2">No Predictions Available</h3>
+                            <p class="text-sm text-gray-500 mb-6 max-w-sm mx-auto">
+                                Generate your first health prediction to get AI-powered insights about your vehicle's condition and maintenance needs.
+                            </p>
+                            <div class="space-y-3">
+                                <a href="{{ url_for('user.generate_vehicle_prediction', vehicle_id=vehicle.id) }}" 
+                                   class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 transition duration-200">
+                                    <i class="fas fa-magic mr-2"></i>
+                                    Generate Health Prediction
+                                </a>
+                                <p class="text-xs text-gray-400">
+                                    This will analyze your vehicle's data using advanced ML algorithms
+                                </p>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Maintenance History -->
+            <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+                <div class="bg-gradient-to-r from-green-600 to-teal-600 px-6 py-4">
+                    <h3 class="text-lg font-medium text-white flex items-center">
+                        <i class="fas fa-history mr-2"></i>
+                        Maintenance History & Records
+                    </h3>
+                </div>
+                <div class="p-6">
+                    {% if maintenance_history %}
+                        <div class="space-y-4">
+                            {% for request in maintenance_history %}
+                                <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition duration-200 {% if request.status == 'completed' %}bg-green-50{% elif request.status == 'pending' %}bg-yellow-50{% elif request.status == 'approved' %}bg-blue-50{% else %}bg-gray-50{% endif %}">
+                                    <div class="flex items-start justify-between mb-3">
+                                        <div class="flex-1">
+                                            <h4 class="text-lg font-semibold text-gray-900 flex items-center">
+                                                {{ request.maintenance_type }}
+                                                {% if request.priority == 'high' %}
+                                                    <span class="ml-2 inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                                        <i class="fas fa-exclamation-triangle mr-1"></i>High Priority
+                                                    </span>
+                                                {% elif request.priority == 'medium' %}
+                                                    <span class="ml-2 inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                                        Medium Priority
+                                                    </span>
+                                                {% else %}
+                                                    <span class="ml-2 inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                                        Low Priority
+                                                    </span>
+                                                {% endif %}
+                                            </h4>
+                                            {% if request.description %}
+                                                <p class="text-sm text-gray-600 mt-1">{{ request.description[:150] }}{% if request.description|length > 150 %}...{% endif %}</p>
+                                            {% endif %}
+                                        </div>
+                                        <div class="ml-4">
+                                            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium
+                                                {% if request.status == 'pending' %}bg-yellow-100 text-yellow-800
+                                                {% elif request.status == 'approved' %}bg-blue-100 text-blue-800
+                                                {% elif request.status == 'completed' %}bg-green-100 text-green-800
+                                                {% elif request.status == 'rejected' %}bg-red-100 text-red-800
+                                                {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                                {% if request.status == 'pending' %}
+                                                    <i class="fas fa-clock mr-1"></i>
+                                                {% elif request.status == 'approved' %}
+                                                    <i class="fas fa-thumbs-up mr-1"></i>
+                                                {% elif request.status == 'completed' %}
+                                                    <i class="fas fa-check-circle mr-1"></i>
+                                                {% elif request.status == 'rejected' %}
+                                                    <i class="fas fa-times-circle mr-1"></i>
+                                                {% endif %}
+                                                {{ request.status.title() }}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Timeline -->
+                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm mb-3">
+                                        <div class="flex items-center">
+                                            <i class="fas fa-calendar text-blue-500 mr-2"></i>
+                                            <div>
+                                                <span class="text-gray-500">Requested:</span>
+                                                <span class="text-gray-900 font-medium block">
+                                                    {{ request.requested_date|safe_strftime('%b %d, %Y') }}
+                                                </span>
+                                            </div>
+                                        </div>
+                                        {% if request.approved_date %}
+                                            <div class="flex items-center">
+                                                <i class="fas fa-thumbs-up text-green-500 mr-2"></i>
+                                                <div>
+                                                    <span class="text-gray-500">Approved:</span>
+                                                    <span class="text-gray-900 font-medium block">
+                                                        {{ request.approved_date|safe_strftime('%b %d, %Y') }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                        {% if request.completed_date %}
+                                            <div class="flex items-center">
+                                                <i class="fas fa-check-circle text-purple-500 mr-2"></i>
+                                                <div>
+                                                    <span class="text-gray-500">Completed:</span>
+                                                    <span class="text-gray-900 font-medium block">
+                                                        {{ request.completed_date|safe_strftime('%b %d, %Y') }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <!-- Cost and Actions -->
+                                    <div class="flex items-center justify-between pt-3 border-t border-gray-200">
+                                        {% if request.cost %}
+                                            <div class="flex items-center">
+                                                <i class="fas fa-dollar-sign text-green-600 mr-2"></i>
+                                                <span class="text-lg font-semibold text-gray-900">
+                                                    ${{ "%.2f"|format(request.cost) }}
+                                                </span>
+                                            </div>
+                                        {% else %}
+                                            <span class="text-sm text-gray-500">Cost not available</span>
+                                        {% endif %}
+                                        
+                                        {% if request.status == 'pending' %}
+                                            <a href="{{ url_for('user.cancel_maintenance', request_id=request.id) }}" 
+                                               onclick="return confirm('Are you sure you want to cancel this maintenance request?')"
+                                               class="text-red-600 hover:text-red-800 text-sm font-medium">
+                                                <i class="fas fa-times mr-1"></i>Cancel Request
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        
+                        {% if maintenance_history|length > 5 %}
+                            <div class="mt-6 text-center">
+                                <a href="{{ url_for('user.maintenance_history') }}" 
+                                   class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-blue-700 bg-blue-100 hover:bg-blue-200 transition duration-200">
+                                    <i class="fas fa-history mr-2"></i>
+                                    View All {{ maintenance_history|length }} Records
+                                </a>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-12">
+                            <div class="mx-auto h-24 w-24 bg-gradient-to-br from-green-400 to-teal-500 rounded-full flex items-center justify-center mb-6">
+                                <i class="fas fa-wrench text-white text-3xl"></i>
+                            </div>
+                            <h3 class="text-lg font-medium text-gray-900 mb-2">No Maintenance History</h3>
+                            <p class="text-sm text-gray-500 mb-6 max-w-sm mx-auto">
+                                This vehicle doesn't have any maintenance records yet. Keep your vehicle in optimal condition by scheduling regular maintenance.
+                            </p>
+                            <a href="{{ url_for('user.schedule_maintenance') }}?vehicle_id={{ vehicle.id }}" 
+                               class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 transition duration-200">
+                                <i class="fas fa-calendar-plus mr-2"></i>
+                                Schedule First Maintenance
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column - Sensor Data and Quick Actions -->
+        <div class="space-y-8">
+            <!-- Recent Sensor Data -->
+            <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+                <div class="bg-gradient-to-r from-orange-600 to-red-600 px-6 py-4">
+                    <h3 class="text-lg font-medium text-white flex items-center">
+                        <i class="fas fa-thermometer-half mr-2"></i>
+                        Live Sensor Data
+                    </h3>
+                </div>
+                <div class="p-6">
+                    {% if sensor_data %}
+                        <div class="space-y-4" id="sensor-data">
+                            {% for data in sensor_data[:3] %}
+                                <div class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition duration-200">
+                                    <div class="flex justify-between items-center mb-3">
+                                        <span class="text-sm text-gray-500 flex items-center">
+                                            <i class="fas fa-clock mr-1"></i>
+                                            {{ data.timestamp|safe_datetime('%m/%d/%Y %H:%M') }}
+                                        </span>
+                                        <span class="text-xs px-2 py-1 rounded-full
+                                            {% if data.charging_status == 'charging' %}bg-green-100 text-green-800
+                                            {% elif data.charging_status == 'fast_charging' %}bg-blue-100 text-blue-800
+                                            {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                            {% if data.charging_status %}
+                                                {{ data.charging_status.replace('_', ' ').title() }}
+                                            {% else %}
+                                                Not Charging
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                    
+                                    <div class="grid grid-cols-2 gap-3 text-sm">
+                                        {% if data.battery_voltage %}
+                                            <div class="flex justify-between items-center">
+                                                <span class="text-gray-500 flex items-center">
+                                                    <i class="fas fa-bolt text-yellow-500 mr-1"></i>
+                                                    Voltage:
+                                                </span>
+                                                <span class="text-gray-900 font-semibold">{{ "%.1f"|format(data.battery_voltage) }}V</span>
+                                            </div>
+                                        {% endif %}
+                                        {% if data.battery_current %}
+                                            <div class="flex justify-between items-center">
+                                                <span class="text-gray-500 flex items-center">
+                                                    <i class="fas fa-wave-square text-blue-500 mr-1"></i>
+                                                    Current:
+                                                </span>
+                                                <span class="text-gray-900 font-semibold">{{ "%.1f"|format(data.battery_current) }}A</span>
+                                            </div>
+                                        {% endif %}
+                                        {% if data.battery_temperature %}
+                                            <div class="flex justify-between items-center">
+                                                <span class="text-gray-500 flex items-center">
+                                                    <i class="fas fa-thermometer-half text-red-500 mr-1"></i>
+                                                    Batt Temp:
+                                                </span>
+                                                <span class="text-gray-900 font-semibold 
+                                                    {% if data.battery_temperature > 40 %}text-red-600
+                                                    {% elif data.battery_temperature < 0 %}text-blue-600
+                                                    {% else %}text-gray-900{% endif %}">
+                                                    {{ "%.1f"|format(data.battery_temperature) }}°C
+                                                </span>
+                                            </div>
+                                        {% endif %}
+                                        {% if data.motor_temperature %}
+                                            <div class="flex justify-between items-center">
+                                                <span class="text-gray-500 flex items-center">
+                                                    <i class="fas fa-cog text-purple-500 mr-1"></i>
+                                                    Motor:
+                                                </span>
+                                                <span class="text-gray-900 font-semibold">{{ "%.1f"|format(data.motor_temperature) }}°C</span>
+                                            </div>
+                                        {% endif %}
+                                        {% if data.motor_rpm %}
+                                            <div class="flex justify-between items-center">
+                                                <span class="text-gray-500 flex items-center">
+                                                    <i class="fas fa-tachometer-alt text-green-500 mr-1"></i>
+                                                    RPM:
+                                                </span>
+                                                <span class="text-gray-900 font-semibold">{{ "%.0f"|format(data.motor_rpm) }}</span>
+                                            </div>
+                                        {% endif %}
+                                        {% if data.speed %}
+                                            <div class="flex justify-between items-center">
+                                                <span class="text-gray-500 flex items-center">
+                                                    <i class="fas fa-speedometer text-indigo-500 mr-1"></i>
+                                                    Speed:
+                                                </span>
+                                                <span class="text-gray-900 font-semibold">{{ "%.1f"|format(data.speed) }} mph</span>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        
+                        {% if sensor_data|length > 3 %}
+                            <div class="mt-4 text-center">
+                                <button onclick="toggleMoreSensorData()" 
+                                        class="text-sm text-blue-600 hover:text-blue-500 font-medium" 
+                                        id="toggle-sensor-btn">
+                                    <i class="fas fa-chevron-down mr-1"></i>
+                                    Show {{ sensor_data|length - 3 }} more readings
+                                </button>
+                            </div>
+                            <div id="more-sensor-data" class="hidden mt-3 space-y-3">
+                                {% for data in sensor_data[3:] %}
+                                    <div class="border border-gray-200 rounded-lg p-3 hover:bg-gray-50 transition duration-200">
+                                        <div class="flex justify-between items-center mb-2">
+                                            <span class="text-xs text-gray-500">
+                                                <i class="fas fa-clock mr-1"></i>
+                                                {{ data.timestamp|safe_datetime('%m/%d %H:%M') }}
+                                            </span>
+                                        </div>
+                                        <div class="grid grid-cols-2 gap-2 text-xs">
+                                            {% if data.battery_voltage %}
+                                                <div class="flex justify-between">
+                                                    <span class="text-gray-500">Battery:</span>
+                                                    <span class="text-gray-900 font-medium">{{ "%.1f"|format(data.battery_voltage) }}V</span>
+                                                </div>
+                                            {% endif %}
+                                            {% if data.speed %}
+                                                <div class="flex justify-between">
+                                                    <span class="text-gray-500">Speed:</span>
+                                                    <span class="text-gray-900 font-medium">{{ "%.1f"|format(data.speed) }} mph</span>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <!-- Data Connection Status -->
+                        <div class="mt-6 p-3 bg-green-50 border border-green-200 rounded-lg">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-wifi text-green-400"></i>
+                                </div>
+                                <div class="ml-3">
+                                    <p class="text-sm font-medium text-green-800">
+                                        Data Connection Active
+                                    </p>
+                                    <p class="text-xs text-green-600">
+                                        Last update: {{ sensor_data[0].timestamp|safe_datetime('%m/%d/%Y at %I:%M %p') if sensor_data[0].timestamp else 'Unknown' }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-8">
+                            <div class="mx-auto h-16 w-16 bg-gradient-to-br from-orange-400 to-red-500 rounded-full flex items-center justify-center mb-4">
+                                <i class="fas fa-database text-white text-2xl"></i>
+                            </div>
+                            <h3 class="text-sm font-medium text-gray-900 mb-2">No Sensor Data</h3>
+                            <p class="text-xs text-gray-500 mb-4">
+                                Connect your vehicle to start receiving real-time sensor data.
+                            </p>
+                            
+                            <!-- Connection Instructions -->
+                            <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-left">
+                                <div class="flex">
+                                    <div class="flex-shrink-0">
+                                        <i class="fas fa-info-circle text-yellow-400"></i>
+                                    </div>
+                                    <div class="ml-3">
+                                        <h3 class="text-sm font-medium text-yellow-800">
+                                            How to Connect Your Vehicle
+                                        </h3>
+                                        <div class="mt-2 text-sm text-yellow-700">
+                                            <ul class="list-disc list-inside space-y-1">
+                                                <li>Download our mobile app and pair with your vehicle</li>
+                                                <li>Use an OBD-II port adapter (if supported)</li>
+                                                <li>Connect via manufacturer's API integration</li>
+                                                <li>Manual data entry for basic tracking</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Quick Actions Panel -->
+            <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+                <div class="bg-gradient-to-r from-indigo-600 to-purple-600 px-6 py-4">
+                    <h3 class="text-lg font-medium text-white flex items-center">
+                        <i class="fas fa-bolt mr-2"></i>
+                        Quick Actions
+                    </h3>
+                </div>
+                <div class="p-6 space-y-4">
+                    <a href="{{ url_for('user.schedule_maintenance') }}?vehicle_id={{ vehicle.id }}&maintenance_type=Battery Check" 
+                       class="flex items-center justify-between p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition duration-200">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0 h-8 w-8 bg-yellow-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-battery-three-quarters text-yellow-600"></i>
+                            </div>
+                            <div class="ml-3">
+                                <p class="text-sm font-medium text-gray-900">Battery Check</p>
+                                <p class="text-xs text-gray-500">Schedule battery health inspection</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+                    </a>
+
+                    <a href="{{ url_for('user.schedule_maintenance') }}?vehicle_id={{ vehicle.id }}&maintenance_type=General Inspection" 
+                       class="flex items-center justify-between p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition duration-200">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0 h-8 w-8 bg-blue-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-search text-blue-600"></i>
+                            </div>
+                            <div class="ml-3">
+                                <p class="text-sm font-medium text-gray-900">General Inspection</p>
+                                <p class="text-xs text-gray-500">Comprehensive vehicle checkup</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+                    </a>
+
+                    {% if not predictions %}
+                        <a href="{{ url_for('user.generate_vehicle_prediction', vehicle_id=vehicle.id) }}" 
+                           class="flex items-center justify-between p-3 border border-green-200 rounded-lg hover:bg-green-50 transition duration-200 bg-green-25">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0 h-8 w-8 bg-green-100 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-magic text-green-600"></i>
+                                </div>
+                                <div class="ml-3">
+                                    <p class="text-sm font-medium text-gray-900">Generate Prediction</p>
+                                    <p class="text-xs text-gray-500">AI health analysis</p>
+                                </div>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400"></i>
+                        </a>
+                    {% endif %}
+
+                    <a href="{{ url_for('user.schedule_maintenance') }}?vehicle_id={{ vehicle.id }}&maintenance_type=Software Update" 
+                       class="flex items-center justify-between p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition duration-200">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0 h-8 w-8 bg-purple-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-download text-purple-600"></i>
+                            </div>
+                            <div class="ml-3">
+                                <p class="text-sm font-medium text-gray-900">Software Update</p>
+                                <p class="text-xs text-gray-500">Update vehicle firmware</p>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Vehicle Statistics Summary -->
+            <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+                <div class="bg-gradient-to-r from-gray-700 to-gray-800 px-6 py-4">
+                    <h3 class="text-lg font-medium text-white flex items-center">
+                        <i class="fas fa-chart-bar mr-2"></i>
+                        Vehicle Statistics
+                    </h3>
+                </div>
+                <div class="p-6">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="text-center p-3 bg-blue-50 rounded-lg">
+                            <div class="text-2xl font-bold text-blue-600">
+                                {% if vehicle.mileage %}{{ "%.0f"|format(vehicle.mileage) }}{% else %}0{% endif %}
+                            </div>
+                            <div class="text-xs text-gray-500">Total Miles</div>
+                        </div>
+                        <div class="text-center p-3 bg-green-50 rounded-lg">
+                            <div class="text-2xl font-bold text-green-600">{{ maintenance_history|length }}</div>
+                            <div class="text-xs text-gray-500">Services</div>
+                        </div>
+                        <div class="text-center p-3 bg-purple-50 rounded-lg">
+                            <div class="text-2xl font-bold text-purple-600">{{ predictions|length }}</div>
+                            <div class="text-xs text-gray-500">Predictions</div>
+                        </div>
+                        <div class="text-center p-3 bg-orange-50 rounded-lg">
+                            <div class="text-2xl font-bold text-orange-600">{{ sensor_data|length }}</div>
+                            <div class="text-xs text-gray-500">Data Points</div>
+                        </div>
+                    </div>
+
+                    <!-- Overall Health Score -->
+                    {% if predictions %}
+                        {% set avg_health = predictions|map(attribute='predicted_value')|average %}
+                        <div class="mt-6 p-4 bg-gradient-to-r from-gray-50 to-blue-50 rounded-lg border">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm font-medium text-gray-700">Overall Health Score</span>
+                                <span class="text-lg font-bold 
+                                    {% if avg_health >= 80 %}text-green-600
+                                    {% elif avg_health >= 60 %}text-yellow-600
+                                    {% else %}text-red-600{% endif %}">
+                                    {{ "%.0f"|format(avg_health) }}%
+                                </span>
+                            </div>
+                            <div class="bg-gray-200 rounded-full h-2">
+                                <div class="h-2 rounded-full transition-all duration-1000 ease-out
+                                    {% if avg_health >= 80 %}bg-green-500
+                                    {% elif avg_health >= 60 %}bg-yellow-500
+                                    {% else %}bg-red-500{% endif %}" 
+                                     style="width: {{ avg_health }}%">
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vehicle Health Recommendations -->
+    <div class="mt-8 bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 border border-blue-200 rounded-lg p-8">
+        <h3 class="text-xl font-bold text-blue-900 mb-6 flex items-center">
+            <i class="fas fa-lightbulb text-blue-600 mr-3 text-2xl"></i>
+            Personalized Vehicle Health Recommendations
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div>
+                <h4 class="font-semibold mb-4 text-blue-800 flex items-center">
+                    <i class="fas fa-car text-blue-600 mr-2"></i>
+                    Based on Your {{ vehicle.make }} {{ vehicle.model }}:
+                </h4>
+                <ul class="space-y-2 text-sm">
+                    {% if vehicle.mileage and vehicle.mileage > 50000 %}
+                        <li class="flex items-start">
+                            <i class="fas fa-exclamation-triangle text-orange-500 mr-2 mt-1"></i>
+                            <span class="text-orange-700"><strong>High Mileage Alert:</strong> Your vehicle has {{ "%.0f"|format(vehicle.mileage) }} miles. Consider comprehensive inspection and battery health assessment.</span>
+                        </li>
+                    {% endif %}
+                    {% if not vehicle.last_service_date %}
+                        <li class="flex items-start">
+                            <i class="fas fa-calendar-times text-red-500 mr-2 mt-1"></i>
+                            <span class="text-red-700"><strong>No Service History:</strong> Schedule a baseline inspection to establish maintenance records.</span>
+                        </li>
+                    {% endif %}
+                    {% if vehicle.year and vehicle.year < 2020 %}
+                        <li class="flex items-start">
+                            <i class="fas fa-clock text-yellow-500 mr-2 mt-1"></i>
+                            <span class="text-yellow-700"><strong>Older EV Model:</strong> Monitor battery degradation closely and consider annual battery health assessments.</span>
+                        </li>
+                    {% endif %}
+                    {% if not predictions %}
+                        <li class="flex items-start">
+                            <i class="fas fa-chart-line text-blue-500 mr-2 mt-1"></i>
+                            <span class="text-blue-700"><strong>Prediction Available:</strong> Generate AI health predictions for proactive maintenance planning.</span>
+                        </li>
+                    {% endif %}
+                    {% if vehicle.battery_capacity and vehicle.battery_capacity > 80 %}
+                        <li class="flex items-start">
+                            <i class="fas fa-battery-full text-green-500 mr-2 mt-1"></i>
+                            <span class="text-green-700"><strong>Large Battery:</strong> Excellent for long trips, maintain charge levels between 20-80% for optimal longevity.</span>
+                        </li>
+                    {% endif %}
+                    {% if sensor_data %}
+                        <li class="flex items-start">
+                            <i class="fas fa-wifi text-green-500 mr-2 mt-1"></i>
+                            <span class="text-green-700"><strong>Data Connected:</strong> Great! Real-time monitoring enables accurate health predictions.</span>
+                        </li>
+                    {% else %}
+                        <li class="flex items-start">
+                            <i class="fas fa-unlink text-yellow-500 mr-2 mt-1"></i>
+                            <span class="text-yellow-700"><strong>Connect Vehicle:</strong> Link your vehicle for real-time health monitoring and better predictions.</span>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-semibold mb-4 text-blue-800 flex items-center">
+                    <i class="fas fa-heart text-red-500 mr-2"></i>
+                    General EV Care Best Practices:
+                </h4>
+                <ul class="space-y-2 text-sm text-blue-700">
+                    <li class="flex items-start">
+                        <i class="fas fa-check-circle text-green-500 mr-2 mt-1"></i>
+                        <span>Maintain battery charge between 20-80% for daily driving</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check-circle text-green-500 mr-2 mt-1"></i>
+                        <span>Avoid frequent DC fast charging when possible</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check-circle text-green-500 mr-2 mt-1"></i>
+                        <span>Check tire pressure monthly for optimal efficiency</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check-circle text-green-500 mr-2 mt-1"></i>
+                        <span>Keep software updated for latest features and optimizations</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check-circle text-green-500 mr-2 mt-1"></i>
+                        <span>Clean charging port regularly for optimal connection</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check-circle text-green-500 mr-2 mt-1"></i>
+                        <span>Park in shade during extreme weather to protect battery</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Quick Action Buttons -->
+        <div class="mt-8 flex flex-wrap gap-3 justify-center">
+            <a href="{{ url_for('user.schedule_maintenance') }}?vehicle_id={{ vehicle.id }}&maintenance_type=Battery Check" 
+               class="inline-flex items-center px-4 py-2 border border-blue-300 text-sm leading-4 font-medium rounded-md text-blue-700 bg-white hover:bg-blue-50 transition duration-200">
+                <i class="fas fa-battery-three-quarters mr-2"></i>
+                Schedule Battery Check
+            </a>
+            <a href="{{ url_for('user.schedule_maintenance') }}?vehicle_id={{ vehicle.id }}&maintenance_type=General Inspection" 
+               class="inline-flex items-center px-4 py-2 border border-blue-300 text-sm leading-4 font-medium rounded-md text-blue-700 bg-white hover:bg-blue-50 transition duration-200">
+                <i class="fas fa-search mr-2"></i>
+                General Inspection
+            </a>
+            {% if not predictions %}
+                <a href="{{ url_for('user.generate_vehicle_prediction', vehicle_id=vehicle.id) }}" 
+                   class="inline-flex items-center px-4 py-2 border border-green-300 text-sm leading-4 font-medium rounded-md text-green-700 bg-green-50 hover:bg-green-100 transition duration-200">
+                    <i class="fas fa-magic mr-2"></i>
+                    Generate Health Report
+                </a>
+            {% endif %}
+            <a href="{{ url_for('user.maintenance_history') }}" 
+               class="inline-flex items-center px-4 py-2 border border-purple-300 text-sm leading-4 font-medium rounded-md text-purple-700 bg-white hover:bg-purple-50 transition duration-200">
+                <i class="fas fa-history mr-2"></i>
+                View All History
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+// Auto-refresh sensor data every 2 minutes if available
+setInterval(function() {
+    const sensorSection = document.querySelector('#sensor-data');
+    if (sensorSection) {
+        console.log('Checking for new sensor data...');
+        // In a real implementation, you might make an AJAX call here to update sensor data
+        // updateSensorData();
+    }
+}, 120000);
+
+// Health score animation on page load
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate health bars
+    const healthBars = document.querySelectorAll('.health-bar');
+    healthBars.forEach(function(bar, index) {
+        setTimeout(function() {
+            const targetWidth = bar.getAttribute('data-width');
+            bar.style.width = targetWidth;
+        }, 500 + (index * 200)); // Stagger animations
+    });
+
+    // Fade in cards
+    const cards = document.querySelectorAll('.bg-white');
+    cards.forEach(function(card, index) {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        setTimeout(function() {
+            card.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }, 100 + (index * 100));
+    });
+});
+
+// Toggle more sensor data
+function toggleMoreSensorData() {
+    const moreData = document.getElementById('more-sensor-data');
+    const toggleBtn = document.getElementById('toggle-sensor-btn');
+    
+    if (moreData.classList.contains('hidden')) {
+        moreData.classList.remove('hidden');
+        toggleBtn.innerHTML = '<i class="fas fa-chevron-up mr-1"></i>Show less';
+    } else {
+        moreData.classList.add('hidden');
+        toggleBtn.innerHTML = '<i class="fas fa-chevron-down mr-1"></i>Show {{ sensor_data|length - 3 }} more readings';
+    }
+}
+
+// Copy VIN to clipboard
+function copyVIN() {
+    const vin = '{{ vehicle.vin }}';
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(vin).then(function() {
+            showToast('VIN copied to clipboard!', 'success');
+        }).catch(function(err) {
+            console.error('Could not copy VIN: ', err);
+            fallbackCopyTextToClipboard(vin);
+        });
+    } else {
+        fallbackCopyTextToClipboard(vin);
+    }
+}
+
+// Fallback copy function for older browsers
+function fallbackCopyTextToClipboard(text) {
+    const textArea = document.createElement("textarea");
+    textArea.value = text;
+    textArea.style.top = "0";
+    textArea.style.left = "0";
+    textArea.style.position = "fixed";
+    document.body.appendChild(textArea);
+    textArea.focus();
+    textArea.select();
+    
+    try {
+        const successful = document.execCommand('copy');
+        if (successful) {
+            showToast('VIN copied to clipboard!', 'success');
+        } else {
+            showToast('Failed to copy VIN', 'error');
+        }
+    } catch (err) {
+        console.error('Fallback: Could not copy text: ', err);
+        showToast('Copy not supported in this browser', 'error');
+    }
+    
+    document.body.removeChild(textArea);
+}
+
+// Show toast notification
+function showToast(message, type = 'info') {
+    const toast = document.createElement('div');
+    toast.className = `fixed top-4 right-4 px-6 py-3 rounded-md shadow-lg z-50 transition duration-300 ${
+        type === 'success' ? 'bg-green-500 text-white' :
+        type === 'error' ? 'bg-red-500 text-white' :
+        'bg-blue-500 text-white'
+    }`;
+    toast.innerHTML = `
+        <div class="flex items-center">
+            <i class="fas fa-${type === 'success' ? 'check' : type === 'error' ? 'times' : 'info'}-circle mr-2"></i>
+            <span>${message}</span>
+        </div>
+    `;
+    
+    document.body.appendChild(toast);
+    
+    // Animate in
+    setTimeout(() => {
+        toast.style.transform = 'translateX(0)';
+        toast.style.opacity = '1';
+    }, 100);
+    
+    // Remove after 3 seconds
+    setTimeout(() => {
+        toast.style.transform = 'translateX(100%)';
+        toast.style.opacity = '0';
+        setTimeout(() => {
+            if (document.body.contains(toast)) {
+                document.body.removeChild(toast);
+            }
+        }, 300);
+    }, 3000);
+}
+
+// Show prediction details modal
+function showPredictionDetails(predictionId) {
+    // In a real implementation, this would show a modal with detailed prediction information
+    showToast('Prediction details feature coming soon!', 'info');
+}
+
+// Smooth scroll to sections
+function scrollToSection(sectionId) {
+    const element = document.getElementById(sectionId);
+    if (element) {
+        element.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+        });
+    }
+}
+
+// Real-time data update simulation
+function simulateDataUpdate() {
+    const lastUpdate = document.querySelector('.text-green-600');
+    if (lastUpdate && lastUpdate.textContent.includes('Last update:')) {
+        const now = new Date();
+        lastUpdate.textContent = `Last update: ${now.toLocaleDateString()} at ${now.toLocaleTimeString()}`;
+    }
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', function(e) {
+    // Ctrl/Cmd + P for predictions
+    if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
+        e.preventDefault();
+        window.location.href = '{{ url_for("user.generate_vehicle_prediction", vehicle_id=vehicle.id) }}';
+    }
+    
+    // Ctrl/Cmd + M for maintenance
+    if ((e.ctrlKey || e.metaKey) && e.key === 'm') {
+        e.preventDefault();
+        window.location.href = '{{ url_for("user.schedule_maintenance") }}?vehicle_id={{ vehicle.id }}';
+    }
+});
+
+// Progressive enhancement for modern browsers
+if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('animate-fade-in');
+            }
+        });
+    });
+
+    document.querySelectorAll('.bg-white').forEach(el => {
+        observer.observe(el);
+    });
+}
+
+// Add CSS animation class
+const style = document.createElement('style');
+style.textContent = `
+    .animate-fade-in {
+        animation: fadeIn 0.6s ease-out forwards;
+    }
+    
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+`;
+document.head.appendChild(style);
+</script>
+{% endblock %}

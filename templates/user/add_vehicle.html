@@ -1,0 +1,323 @@
+{% extends "base.html" %}
+
+{% block title %}Add Vehicle - EV Predictive Maintenance{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+    <div class="bg-white shadow rounded-lg">
+        <div class="px-4 py-5 sm:p-6">
+            <!-- Header -->
+            <div class="mb-6">
+                <h1 class="text-2xl font-semibold text-gray-900">Add New Vehicle</h1>
+                <p class="mt-2 text-sm text-gray-600">
+                    Add your electric vehicle to start monitoring its health and scheduling maintenance.
+                </p>
+            </div>
+
+            <!-- Form -->
+            <form method="POST" class="space-y-6">
+                <!-- Vehicle Make and Model -->
+                <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <div>
+                        <label for="make" class="block text-sm font-medium text-gray-700">
+                            Vehicle Make <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" name="make" id="make" required
+                               class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                               placeholder="e.g., Tesla, Nissan, BMW">
+                    </div>
+
+                    <div>
+                        <label for="model" class="block text-sm font-medium text-gray-700">
+                            Vehicle Model <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" name="model" id="model" required
+                               class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                               placeholder="e.g., Model 3, Leaf, i3">
+                    </div>
+                </div>
+
+                <!-- Year and VIN -->
+                <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <div>
+                        <label for="year" class="block text-sm font-medium text-gray-700">
+                            Year <span class="text-red-500">*</span>
+                        </label>
+                        <input type="number" name="year" id="year" required min="2010" max="2026"
+                               class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                               placeholder="2022">
+                    </div>
+
+                    <div>
+                        <label for="vin" class="block text-sm font-medium text-gray-700">
+                            VIN (17 characters) <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" name="vin" id="vin" required maxlength="17" minlength="17"
+                               class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm uppercase"
+                               placeholder="1HGBH41JXMN109186">
+                        <p class="mt-1 text-xs text-gray-500">Vehicle Identification Number (found on dashboard or documents)</p>
+                    </div>
+                </div>
+
+                <!-- Battery Capacity and Motor Type -->
+                <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <div>
+                        <label for="battery_capacity" class="block text-sm font-medium text-gray-700">
+                            Battery Capacity (kWh)
+                        </label>
+                        <input type="number" name="battery_capacity" id="battery_capacity" step="0.1" min="0"
+                               class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                               placeholder="75.0">
+                        <p class="mt-1 text-xs text-gray-500">Total battery capacity in kilowatt-hours</p>
+                    </div>
+
+                    <div>
+                        <label for="motor_type" class="block text-sm font-medium text-gray-700">
+                            Motor Type
+                        </label>
+                        <select name="motor_type" id="motor_type"
+                                class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                            <option value="">Select motor type (optional)</option>
+                            <option value="AC Induction">AC Induction</option>
+                            <option value="Permanent Magnet">Permanent Magnet Synchronous</option>
+                            <option value="Switched Reluctance">Switched Reluctance</option>
+                            <option value="DC Motor">DC Motor</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Mileage and Purchase Date -->
+                <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <div>
+                        <label for="mileage" class="block text-sm font-medium text-gray-700">
+                            Current Mileage
+                        </label>
+                        <input type="number" name="mileage" id="mileage" min="0" step="1"
+                               class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                               placeholder="25000">
+                        <p class="mt-1 text-xs text-gray-500">Current odometer reading in miles</p>
+                    </div>
+
+                    <div>
+                        <label for="purchase_date" class="block text-sm font-medium text-gray-700">
+                            Purchase Date
+                        </label>
+                        <input type="date" name="purchase_date" id="purchase_date"
+                               class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                        <p class="mt-1 text-xs text-gray-500">When you purchased this vehicle</p>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex justify-end space-x-3 pt-6 border-t border-gray-200">
+                    <a href="{{ url_for('user.vehicles') }}"
+                       class="bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                        Cancel
+                    </a>
+                    <button type="submit"
+                            class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                        <i class="fas fa-plus mr-2"></i>
+                        Add Vehicle
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Help Section -->
+    <div class="mt-8 bg-blue-50 border border-blue-200 rounded-lg p-6">
+        <h3 class="text-lg font-medium text-blue-900 mb-3">
+            <i class="fas fa-info-circle mr-2"></i>
+            Need Help Finding Vehicle Information?
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-blue-800">
+            <div>
+                <strong>VIN Location:</strong>
+                <ul class="mt-1 list-disc list-inside space-y-1">
+                    <li>Dashboard (visible through windshield)</li>
+                    <li>Driver's side door frame</li>
+                    <li>Vehicle registration documents</li>
+                    <li>Insurance cards</li>
+                </ul>
+            </div>
+            <div>
+                <strong>Battery Capacity:</strong>
+                <ul class="mt-1 list-disc list-inside space-y-1">
+                    <li>Owner's manual specifications</li>
+                    <li>Vehicle information display</li>
+                    <li>Manufacturer's website</li>
+                    <li>Vehicle sticker (if present)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popular EV Models Quick Reference -->
+    <div class="mt-8 bg-green-50 border border-green-200 rounded-lg p-6">
+        <h3 class="text-lg font-medium text-green-900 mb-3">
+            <i class="fas fa-car mr-2"></i>
+            Popular EV Models Reference
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm text-green-800">
+            <div>
+                <strong>Tesla Models:</strong>
+                <ul class="mt-1 space-y-1">
+                    <li>Model 3: 50-82 kWh</li>
+                    <li>Model Y: 60-82 kWh</li>
+                    <li>Model S: 100 kWh</li>
+                    <li>Model X: 100 kWh</li>
+                </ul>
+            </div>
+            <div>
+                <strong>Nissan Models:</strong>
+                <ul class="mt-1 space-y-1">
+                    <li>Leaf: 40-62 kWh</li>
+                    <li>Ariya: 63-87 kWh</li>
+                </ul>
+            </div>
+            <div>
+                <strong>BMW Models:</strong>
+                <ul class="mt-1 space-y-1">
+                    <li>i3: 42 kWh</li>
+                    <li>i4: 70-84 kWh</li>
+                    <li>iX: 71-112 kWh</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Auto-format VIN to uppercase
+    document.getElementById('vin').addEventListener('input', function() {
+        this.value = this.value.toUpperCase();
+    });
+
+    // Set max date to today for purchase date
+    document.getElementById('purchase_date').max = new Date().toISOString().split('T')[0];
+
+    // Auto-suggestions for make/model
+    const popularMakes = ['Tesla', 'Nissan', 'BMW', 'Audi', 'Volkswagen', 'Ford', 'Chevrolet', 'Hyundai', 'Kia', 'Mercedes-Benz'];
+    const makeInput = document.getElementById('make');
+    
+    makeInput.addEventListener('input', function() {
+        const value = this.value.toLowerCase();
+        const suggestions = popularMakes.filter(make => 
+            make.toLowerCase().includes(value)
+        );
+        
+        // Simple autocomplete (you could enhance this with a proper dropdown)
+        if (suggestions.length === 1 && value.length > 2) {
+            const suggestion = suggestions[0];
+            if (suggestion.toLowerCase().startsWith(value)) {
+                this.value = suggestion;
+                this.setSelectionRange(value.length, suggestion.length);
+            }
+        }
+    });
+
+    // Form validation
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const vin = document.getElementById('vin').value;
+        const year = parseInt(document.getElementById('year').value);
+        const currentYear = new Date().getFullYear();
+        const make = document.getElementById('make').value.trim();
+        const model = document.getElementById('model').value.trim();
+
+        // VIN validation
+        if (vin.length !== 17) {
+            e.preventDefault();
+            alert('VIN must be exactly 17 characters long.');
+            document.getElementById('vin').focus();
+            return;
+        }
+
+        // VIN character validation (no I, O, Q allowed in real VINs)
+        if (/[IOQ]/.test(vin)) {
+            e.preventDefault();
+            alert('VIN cannot contain the letters I, O, or Q.');
+            document.getElementById('vin').focus();
+            return;
+        }
+
+        // Year validation
+        if (year < 2010 || year > currentYear + 1) {
+            e.preventDefault();
+            alert(`Please enter a valid year between 2010 and ${currentYear + 1}.`);
+            document.getElementById('year').focus();
+            return;
+        }
+
+        // Make/Model validation
+        if (make.length < 2) {
+            e.preventDefault();
+            alert('Please enter a valid vehicle make.');
+            document.getElementById('make').focus();
+            return;
+        }
+
+        if (model.length < 1) {
+            e.preventDefault();
+            alert('Please enter a valid vehicle model.');
+            document.getElementById('model').focus();
+            return;
+        }
+
+        // Battery capacity validation
+        const batteryCapacity = parseFloat(document.getElementById('battery_capacity').value);
+        if (batteryCapacity && (batteryCapacity < 10 || batteryCapacity > 200)) {
+            const confirmContinue = confirm('Battery capacity seems unusual (should be between 10-200 kWh). Continue anyway?');
+            if (!confirmContinue) {
+                e.preventDefault();
+                document.getElementById('battery_capacity').focus();
+                return;
+            }
+        }
+
+        // Mileage validation
+        const mileage = parseFloat(document.getElementById('mileage').value);
+        if (mileage && mileage > 500000) {
+            const confirmContinue = confirm('Mileage seems very high. Continue anyway?');
+            if (!confirmContinue) {
+                e.preventDefault();
+                document.getElementById('mileage').focus();
+                return;
+            }
+        }
+    });
+
+    // Real-time VIN validation feedback
+    document.getElementById('vin').addEventListener('input', function() {
+        const vin = this.value;
+        const vinFeedback = document.getElementById('vin-feedback') || createVinFeedback();
+        
+        if (vin.length === 0) {
+            vinFeedback.textContent = '';
+            vinFeedback.className = 'mt-1 text-xs text-gray-500';
+        } else if (vin.length < 17) {
+            vinFeedback.textContent = `${17 - vin.length} more characters needed`;
+            vinFeedback.className = 'mt-1 text-xs text-yellow-600';
+        } else if (vin.length === 17) {
+            if (/[IOQ]/.test(vin)) {
+                vinFeedback.textContent = 'VIN cannot contain I, O, or Q';
+                vinFeedback.className = 'mt-1 text-xs text-red-600';
+            } else {
+                vinFeedback.textContent = 'VIN format looks good';
+                vinFeedback.className = 'mt-1 text-xs text-green-600';
+            }
+        } else {
+            vinFeedback.textContent = 'VIN is too long';
+            vinFeedback.className = 'mt-1 text-xs text-red-600';
+        }
+    });
+
+    function createVinFeedback() {
+        const feedback = document.createElement('p');
+        feedback.id = 'vin-feedback';
+        feedback.className = 'mt-1 text-xs text-gray-500';
+        document.getElementById('vin').parentNode.appendChild(feedback);
+        return feedback;
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,301 @@
+{% extends "base.html" %}
+
+{% block title %}ML Predictions - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="px-4 sm:px-6 lg:px-8">
+    <!-- Header -->
+    <div class="sm:flex sm:items-center">
+        <div class="sm:flex-auto">
+            <h1 class="text-2xl font-semibold text-gray-900">ML Predictions Dashboard</h1>
+            <p class="mt-2 text-sm text-gray-700">
+                Generate and monitor machine learning predictions for vehicle health and maintenance.
+            </p>
+        </div>
+        <div class="mt-4 sm:mt-0 sm:ml-16 sm:flex-none">
+            <div class="flex space-x-2">
+                <a href="{{ url_for('admin.batch_generate_predictions') }}" 
+                   class="inline-flex items-center justify-center rounded-md border border-transparent bg-green-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-green-700"
+                   onclick="return confirm('Generate predictions for all vehicles? This may take a moment.')">
+                    <i class="fas fa-magic mr-2"></i>
+                    Batch Generate
+                </a>
+                <button type="button" onclick="location.reload()" 
+                        class="inline-flex items-center justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700">
+                    <i class="fas fa-sync-alt mr-2"></i>
+                    Refresh
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-4">
+        <div class="bg-white overflow-hidden shadow rounded-lg">
+            <div class="p-5">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-car text-blue-600 text-2xl"></i>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="text-sm font-medium text-gray-500 truncate">Vehicles with Data</dt>
+                            <dd class="text-lg font-medium text-gray-900">{{ vehicles|length }}</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white overflow-hidden shadow rounded-lg">
+            <div class="p-5">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-chart-line text-green-600 text-2xl"></i>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="text-sm font-medium text-gray-500 truncate">Recent Predictions</dt>
+                            <dd class="text-lg font-medium text-gray-900">{{ predictions|length }}</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white overflow-hidden shadow rounded-lg">
+            <div class="p-5">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-exclamation-triangle text-yellow-600 text-2xl"></i>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="text-sm font-medium text-gray-500 truncate">Low Health Alerts</dt>
+                            <dd class="text-lg font-medium text-gray-900">
+                                {{ predictions|selectattr('predicted_value', 'lt', 70)|list|length }}
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white overflow-hidden shadow rounded-lg">
+            <div class="p-5">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-robot text-purple-600 text-2xl"></i>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="text-sm font-medium text-gray-500 truncate">Avg Confidence</dt>
+                            <dd class="text-lg font-medium text-gray-900">
+                                {% if predictions %}
+                                    {{ "%.1f"|format(predictions|map(attribute='confidence')|average) }}%
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vehicles Available for Prediction -->
+    <div class="mt-8">
+        <div class="bg-white shadow rounded-lg">
+            <div class="px-4 py-5 sm:p-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Vehicles Available for Prediction</h3>
+                {% if vehicles %}
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        {% for vehicle in vehicles %}
+                            <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition duration-300">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="text-sm font-medium text-gray-900">
+                                        {{ vehicle.make }} {{ vehicle.model }}
+                                    </h4>
+                                    <span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
+                                        {{ vehicle.sensor_count }} readings
+                                    </span>
+                                </div>
+                                <p class="text-xs text-gray-600 mb-2">
+                                    Owner: {{ vehicle.username }}
+                                </p>
+                                <p class="text-xs text-gray-600 mb-3">
+                                    VIN: {{ vehicle.vin[:8] }}...
+                                </p>
+                                <div class="flex space-x-2">
+                                    <a href="{{ url_for('admin.generate_prediction', vehicle_id=vehicle.id) }}" 
+                                       class="flex-1 bg-green-600 text-white text-xs px-3 py-2 rounded hover:bg-green-700 text-center">
+                                        <i class="fas fa-chart-line mr-1"></i>
+                                        Predict
+                                    </a>
+                                    <a href="{{ url_for('admin.simulate_sensor_data', vehicle_id=vehicle.id) }}" 
+                                       class="flex-1 bg-purple-600 text-white text-xs px-3 py-2 rounded hover:bg-purple-700 text-center">
+                                        <i class="fas fa-database mr-1"></i>
+                                        Simulate
+                                    </a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-8">
+                        <i class="fas fa-database text-gray-400 text-4xl mb-4"></i>
+                        <h3 class="text-lg font-medium text-gray-900 mb-2">No Sensor Data Available</h3>
+                        <p class="text-sm text-gray-500 mb-4">
+                            Vehicles need sensor data to generate predictions. Use the simulation feature to create sample data.
+                        </p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Predictions -->
+    <div class="mt-8">
+        <div class="bg-white shadow rounded-lg">
+            <div class="px-4 py-5 sm:p-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Recent Predictions</h3>
+                {% if predictions %}
+                    <div class="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+                        <table class="min-w-full divide-y divide-gray-300">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Vehicle
+                                    </th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Owner
+                                    </th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Prediction Type
+                                    </th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Health Score
+                                    </th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Confidence
+                                    </th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Generated
+                                    </th>
+                                </tr>
+                            </thead>
+                           <tbody class="bg-white divide-y divide-gray-200">
+    {% for prediction in predictions %}
+        <tr class="hover:bg-gray-50">
+            <td class="px-6 py-4 whitespace-nowrap">
+                <div class="text-sm font-medium text-gray-900">
+                    {{ prediction.make }} {{ prediction.model }}
+                </div>
+                <div class="text-sm text-gray-500">
+                    VIN: {{ prediction.vin[:8] }}...
+                </div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+                <div class="text-sm text-gray-900">{{ prediction.username }}</div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                    {{ prediction.prediction_type.replace('_', ' ').title() }}
+                </span>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+                <div class="flex items-center">
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="font-medium 
+                                {% if prediction.predicted_value >= 80 %}text-green-600
+                                {% elif prediction.predicted_value >= 60 %}text-yellow-600
+                                {% else %}text-red-600{% endif %}">
+                                {{ "%.1f"|format(prediction.predicted_value) }}%
+                            </span>
+                        </div>
+                        <div class="mt-1 bg-gray-200 rounded-full h-2 w-20">
+                            <div class="h-2 rounded-full 
+                                {% if prediction.predicted_value >= 80 %}bg-green-500
+                                {% elif prediction.predicted_value >= 60 %}bg-yellow-500
+                                {% else %}bg-red-500{% endif %}" 
+                                 style="width: {{ prediction.predicted_value }}%">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+                <span class="text-sm text-gray-900">{{ "%.1f"|format(prediction.confidence) }}%</span>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                {{ prediction.prediction_date|safe_datetime('%Y-%m-%d %H:%M') }}
+            </td>
+        </tr>
+    {% endfor %}
+</tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-8">
+                        <i class="fas fa-chart-line text-gray-400 text-4xl mb-4"></i>
+                        <h3 class="text-lg font-medium text-gray-900 mb-2">No Predictions Yet</h3>
+                        <p class="text-sm text-gray-500 mb-4">
+                            Generate predictions for vehicles to see health analytics and maintenance recommendations.
+                        </p>
+                        <a href="{{ url_for('admin.batch_generate_predictions') }}" 
+                           class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700">
+                            <i class="fas fa-magic mr-2"></i>
+                            Generate Predictions
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Health Distribution Chart -->
+    {% if predictions %}
+        <div class="mt-8">
+            <div class="bg-white shadow rounded-lg">
+                <div class="px-4 py-5 sm:p-6">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Health Score Distribution</h3>
+                    {% set health_ranges = {'Excellent (80-100%)': 0, 'Good (60-79%)': 0, 'Poor (40-59%)': 0, 'Critical (<40%)': 0} %}
+                    {% for prediction in predictions %}
+                        {% if prediction.predicted_value >= 80 %}
+                            {% if health_ranges.update({'Excellent (80-100%)': health_ranges['Excellent (80-100%)'] + 1}) %}{% endif %}
+                        {% elif prediction.predicted_value >= 60 %}
+                            {% if health_ranges.update({'Good (60-79%)': health_ranges['Good (60-79%)'] + 1}) %}{% endif %}
+                        {% elif prediction.predicted_value >= 40 %}
+                            {% if health_ranges.update({'Poor (40-59%)': health_ranges['Poor (40-59%)'] + 1}) %}{% endif %}
+                        {% else %}
+                            {% if health_ranges.update({'Critical (<40%)': health_ranges['Critical (<40%)'] + 1}) %}{% endif %}
+                        {% endif %}
+                    {% endfor %}
+                    
+                    <div class="space-y-4">
+                        {% for range_name, count in health_ranges.items() %}
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-medium text-gray-900">{{ range_name }}</span>
+                                <div class="flex items-center">
+                                    <div class="w-32 bg-gray-200 rounded-full h-3 mr-3">
+                                        <div class="h-3 rounded-full 
+                                            {% if 'Excellent' in range_name %}bg-green-500
+                                            {% elif 'Good' in range_name %}bg-blue-500
+                                            {% elif 'Poor' in range_name %}bg-yellow-500
+                                            {% else %}bg-red-500{% endif %}" 
+                                             style="width: {% if predictions|length > 0 %}{{ (count / predictions|length * 100)|round }}{% else %}0{% endif %}%">
+                                        </div>
+                                    </div>
+                                    <span class="text-sm text-gray-500 w-8">{{ count }}</span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
